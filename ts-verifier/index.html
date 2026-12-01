@@ -1648,6 +1648,7 @@ details.acc[open] > summary{border-bottom:1px solid var(--line2);background:#FCF
   ];
 
   var ROLES = [
+    { role: 'exam',    re: /(시험\s*(?:응시일|예정일|예정\s*일|일자|날짜|일)|응시\s*일|오늘\s*날짜|시험\s*(?:기준|보는\s*날))/, pri: -1 },
     { role: 'end',     re: /(출소|형기\s*만료|집행\s*종료|집행종료|면제|석방|만료|종료)/, pri: 0 },
     { role: 'conf',    re: /(확정|선고)/, pri: 1 },
     { role: 'cancel',  re: /(취소|결격)/, pri: 2 },
@@ -1738,6 +1739,38 @@ details.acc[open] > summary{border-bottom:1px solid var(--line2);background:#FCF
   /* ----------------------------------------------------------------
      형량·처분
      ---------------------------------------------------------------- */
+  /* 한글 결합 금액 — "5백만원"(500만원)·"1천만원"(1000만원)·"300만원"·"2억5천만원"을 원 단위로 읽는다 */
+  var WON_UNIT = { 억: 1e8, 천만: 1e7, 백만: 1e6, 십만: 1e5, 만: 1e4, 천: 1e3, 백: 1e2 };
+  function parseWon(src) {
+    var s = String(src == null ? '' : src).replace(/\s+/g, '');
+    s = s.replace(/^(?:은|는|이|가|을|를|의|액|으로|과|와|:|·)/, '');
+    var NUM = '([0-9]{1,3}(?:,[0-9]{3})+|[0-9]+(?:[.][0-9]+)?)';
+    var UNIT = '(억|천만|백만|십만|만|천|백)?';
+    var m = new RegExp('^' + NUM + UNIT + '(?:' + NUM + UNIT + ')?(원)?').exec(s);
+    if (!m) return 0;
+    var n1 = parseFloat(String(m[1]).replace(/,/g, ''));
+    var n2 = m[3] ? parseFloat(String(m[3]).replace(/,/g, '')) : 0;
+    if (isNaN(n1)) return 0;
+    if (m[2]) {
+      var total = n1 * WON_UNIT[m[2]];
+      if (m[4]) total += n2 * WON_UNIT[m[4]];
+      else if (n2) total += n2;
+      return total;
+    }
+    /* 단위 없이 숫자만 — "500"은 만원 관행, "5,000,000원"은 원 단위 */
+    if (m[5] || n1 >= 10000) return n1;
+    return n1 * 10000;
+  }
+  function fineLabel(fine) {
+    if (!fine) return '벌금형';
+    if (fine >= 10000) {
+      var eok = Math.floor(fine / 10000);
+      var rest = Math.round(fine - eok * 10000);
+      return '벌금 ' + eok + '억' + (rest ? ' ' + rest.toLocaleString() + '만' : '') + '원';
+    }
+    return '벌금 ' + (+fine.toFixed(2)).toLocaleString() + '만원';
+  }
+
   function parseSentence(t) {
     var s = { type: null, prisonY: 0, prisonM: 0, probYears: 0, fine: 0, text: '' };
     var m;
@@ -1755,12 +1788,15 @@ details.acc[open] > summary{border-bottom:1px solid var(--line2);background:#FCF
       if (s.type !== 'probation') s.type = 'prison';
     }
 
-    if ((m = /벌금\s*([\d,]{1,12})\s*만?\s*원?/.exec(t))) {
-      s.fine = parseInt(String(m[1]).replace(/,/g, ''), 10) || 0;
-      if (!s.type) s.type = 'fine';
-    } else if (/벌금\s*형|벌금형/.test(t) && !s.type) {
-      s.type = 'fine';
+    var fm = /벌금/.exec(t);
+    if (fm) {
+      var won = parseWon(t.slice(fm.index + 2, fm.index + 40));
+      if (won > 0) {
+        s.fine = won / 10000;              /* 만원 단위로 보관 */
+        if (!s.type) s.type = 'fine';
+      }
     }
+    if (!s.type && /벌금\s*형|벌금형/.test(t)) s.type = 'fine';
 
     if (!s.type) {
       if ((m = /(\d{1,2})\s*년\s*(\d{1,2})\s*개월/.exec(t))) { s.prisonY = +m[1]; s.prisonM = +m[2]; s.type = 'prison'; }
@@ -1776,7 +1812,7 @@ details.acc[open] > summary{border-bottom:1px solid var(--line2);background:#FCF
       if (s.prisonY || s.prisonM) parts.push(term.trim());
     }
     if (s.type === 'probation') parts.push('집행유예 ' + (s.probYears || 2) + '년');
-    if (s.type === 'fine') parts.push(s.fine ? ('벌금 ' + s.fine.toLocaleString() + '만원') : '벌금형');
+    if (s.type === 'fine') parts.push(fineLabel(s.fine));
     if (s.type === 'none') parts.push('기소유예·불기소');
     s.text = parts.join(' · ');
     return s;
@@ -1992,9 +2028,13 @@ details.acc[open] > summary{border-bottom:1px solid var(--line2);background:#FCF
     var dates = findDates(t);
     dates.forEach(function (d) { d.role = dateRole(t, d.idx, d.raw.length); });
     out.dates = dates.map(function (d) { return { iso: d.iso, raw: d.raw, role: d.role }; });
+    /* 「시험일·응시일·오늘 날짜」로 읽힌 날짜는 시험 예정일이다 — 범죄·처분 날짜로 쓰지 않는다 */
+    out.examDate = '';
+    dates.forEach(function (d) { if (d.role === 'exam' && !out.examDate) out.examDate = d.iso; });
 
     dates.forEach(function (d) {
       if (!cases.length) return;
+      if (d.role === 'exam') return;
       var best = null, bd = Infinity;
       cases.forEach(function (c) {
         var dist = Math.abs((c._pos || 0) - d.idx);
@@ -2005,6 +2045,7 @@ details.acc[open] > summary{border-bottom:1px solid var(--line2);background:#FCF
 
     function placeDate(c, d) {
       var tp = TSV.TYPE[c.type] || {};
+      if (d.role === 'exam') return;
       if (tp.sentence) {
         if (d.role === 'end') { if (!c.endDate) c.endDate = d.iso; return; }
         if (d.role === 'conf') { if (!c.confDate) c.confDate = d.iso; return; }
@@ -2101,8 +2142,13 @@ details.acc[open] > summary{border-bottom:1px solid var(--line2);background:#FCF
           why: whyForDate(c.type, tp)
         };
         if (c.type === 'drunken_cancel' && c.convDate && yrs) {
-          var probEnd = U.iso(U.addYears(U.parseISO(c.convDate), (parsed.sentence && parsed.sentence.type === 'probation') ? (c.probYears || 2) : 2));
-          mm.why = '형 확정일 ' + dot(c.convDate) + ' 기준 집행유예 기간은 ' + dot(probEnd) + '에 끝났습니다. 다만 음주운전 결격은 형 확정일이 아니라 면허취소일 기준 5년이므로, 운전경력증명서상 면허취소일을 확인해야 최종 판정됩니다.';
+          var stype = parsed.sentence && parsed.sentence.type;
+          if (stype === 'probation' || stype === 'prison') {
+            var probEnd = U.iso(U.addYears(U.parseISO(c.convDate), stype === 'probation' ? (c.probYears || 2) : 2));
+            mm.why = '형 확정일 ' + dot(c.convDate) + ' 기준 집행유예 기간은 ' + dot(probEnd) + '에 끝났습니다. 다만 음주운전 결격은 형 확정일이 아니라 면허취소일 기준 5년이므로, 운전경력증명서상 면허취소일을 확인해야 최종 판정됩니다.';
+          } else {
+            mm.why = '형 확정일 ' + dot(c.convDate) + '만 확인되고 면허취소일은 입력되지 않았습니다. 음주운전 결격은 형 확정일이 아니라 운전경력증명서상 면허취소일 기준 5년입니다.';
+          }
         }
         missing.push(mm);
       }
@@ -2113,6 +2159,22 @@ details.acc[open] > summary{border-bottom:1px solid var(--line2);background:#FCF
       var th = U.iso(U.addYears(U.parseISO(today), -m.years));
       m.threshold = th;
       m.thresholdLabel = m.fieldLabel + '이 ' + dot(th) + ' 이전이면 결격 ' + m.years + '년이 지나 응시할 수 있습니다.';
+    });
+
+    /* 형 확정일만 있고 면허취소일이 없는데, 확정일 자체가 이미 시험일 기준 5년 전인 경우 */
+    var extraNotes = [];
+    cases.forEach(function (c) {
+      if (c.type !== 'drunken_cancel' && c.type !== 'drug_drive_cancel') return;
+      if (U.parseISO(c.date) || !U.parseISO(c.convDate)) return;
+      var needYrs = YEARS_BY_TYPE[c.type] || 5;
+      if (!needYrs) return;
+      var th2 = U.iso(U.addYears(U.parseISO(today), -needYrs));
+      if (c.convDate < th2) {
+        extraNotes.push({
+          tag: '면허취소일 확인', label: '형 확정일이 ' + needYrs + '년 전',
+          text: '형 확정일(' + dot(c.convDate) + ')이 시험일 기준 ' + needYrs + '년 전(' + dot(th2) + ')보다 앞입니다. 통상 면허취소일은 형 확정일보다 먼저(또는 전후) 이루어지므로, 운전경력증명서상 면허취소일이 ' + dot(th2) + ' 이전이면 ' + needYrs + '년이 경과해 시험응시 가능합니다.'
+        });
+      }
     });
 
     /* 처분 종류가 불명확한 음주 사건 — 선택 보완 */
@@ -2161,6 +2223,7 @@ details.acc[open] > summary{border-bottom:1px solid var(--line2);background:#FCF
       }
     });
     if (parsed.disp && parsed.disp.months) facts.push({ k: '정지기간', v: parsed.disp.months + '개월' });
+    if (parsed.sentence && parsed.sentence.fine) facts.push({ k: '벌금', v: fineLabel(parsed.sentence.fine).replace(/^벌금\s*/, '') });
 
     /* 보완 입력으로 해소된 확인 항목은 내린다 */
     var checks = (parsed.checks || []).filter(function (c) {
@@ -2176,7 +2239,7 @@ details.acc[open] > summary{border-bottom:1px solid var(--line2);background:#FCF
 
     return {
       cases: cases, missing: missing, facts: facts,
-      keywords: parsed.keywords || [], notes: parsed.notes || [],
+      keywords: parsed.keywords || [], notes: (parsed.notes || []).concat(extraNotes),
       checks: checks, conditionals: parsed.conditionals || [],
       unmatched: parsed.unmatched || [], dates: parsed.dates || [],
       industry: parsed.industry, industryWord: parsed.industryWord,
@@ -2320,7 +2383,7 @@ details.acc[open] > summary{border-bottom:1px solid var(--line2);background:#FCF
     resolve: resolve,
     headline: headline,
     probeYears: probeYears,
-    util: { norm: norm, dot: dot, addMonths: addMonths, findDates: findDates, parseSentence: parseSentence, parseDisp: parseDisp, detectIndustry: detectIndustry, indLabel: indLabel }
+    util: { norm: norm, dot: dot, addMonths: addMonths, findDates: findDates, dateRole: dateRole, parseSentence: parseSentence, parseDisp: parseDisp, parseWon: parseWon, fineLabel: fineLabel, detectIndustry: detectIndustry, indLabel: indLabel }
   };
 
 })(typeof globalThis !== 'undefined' ? globalThis : this);
@@ -2347,6 +2410,7 @@ details.acc[open] > summary{border-bottom:1px solid var(--line2);background:#FCF
     tab: 'wizard', step: 1,
     industry: 'bus',
     examDate: U.todayISO(),
+    examTouched: false,
     license: { status: 'valid', suspendEnd: '' },
     parcel: false,
     docs: {},
@@ -2367,7 +2431,9 @@ details.acc[open] > summary{border-bottom:1px solid var(--line2);background:#FCF
       var o = JSON.parse(raw);
       if (!o || typeof o !== 'object') return;
       if (o.industry && (TSV.INDUSTRY[o.industry] || o.industry === 'all')) S.industry = o.industry;
-      if (o.examDate && U.parseISO(o.examDate)) S.examDate = o.examDate;
+      /* 시험 예정일은 저장값을 쓰지 않는다 — 페이지를 열 때마다 오늘 날짜로 시작 */
+      S.examDate = U.todayISO();
+      S.examTouched = false;
       if (o.license && o.license.status) S.license = { status: o.license.status, suspendEnd: o.license.suspendEnd || '' };
       if (o.docs && typeof o.docs === 'object') S.docs = o.docs;
       if (Array.isArray(o.cases)) S.cases = o.cases.filter(function (c) { return c && c.type && TSV.TYPE[c.type]; });
@@ -2379,6 +2445,8 @@ details.acc[open] > summary{border-bottom:1px solid var(--line2);background:#FCF
       S.step = 1;
       S.tab = 'wizard';
     } catch (e) {}
+    S.examDate = U.todayISO();
+    S.examTouched = false;
   }
 
   /* ---------------- 상태 경로 ---------------- */
@@ -2461,7 +2529,7 @@ details.acc[open] > summary{border-bottom:1px solid var(--line2);background:#FCF
     { key: 'truck', label: '화물', icon: '🚚' },
     { key: 'all', label: '전체 비교', icon: '⚖️' }
   ];
-  var ROLE_LABEL = { end: '출소·종료일', conf: '확정·선고일', cancel: '취소일', suspend: '정지일', event: '사건일' };
+  var ROLE_LABEL = { exam: '시험일', end: '출소·종료일', conf: '확정·선고일', cancel: '취소일', suspend: '정지일', event: '사건일' };
   function dotDate(s) { return s ? String(s).replace(/-/g, '.') : ''; }
 
   function vStep1() {
@@ -2532,6 +2600,12 @@ details.acc[open] > summary{border-bottom:1px solid var(--line2);background:#FCF
       return { cases: S.cases, missing: [], facts: [], checks: [], notes: [], conditionals: [], keywords: [], empty: true };
     }
     var p = TSVP.parse(S.reason, { today: S.examDate });
+    /* 입력문에 「오늘 시험일은 2026.12.01」처럼 시험일을 직접 적었고 시험예정일란을 아직 안 고쳤으면 그 날짜를 따른다 */
+    if (!S.examTouched && p.examDate && U.parseISO(p.examDate) && p.examDate !== S.examDate) {
+      S.examDate = p.examDate;
+      save();
+      p = TSVP.parse(S.reason, { today: S.examDate });
+    }
     var r0 = TSVP.resolve(p, { ov: S.ov, removed: S.removed, industry: S.industry, today: S.examDate });
     r0._parsed = p;
     return r0;
@@ -2842,6 +2916,8 @@ details.acc[open] > summary{border-bottom:1px solid var(--line2);background:#FCF
     var box = $('#deskResult');
     if (!box) return;
     box.innerHTML = deskResultHTML();
+    var exIn = $('input[data-bind="examDate"]');
+    if (exIn && exIn.value !== S.examDate) exIn.value = S.examDate;
     $$('.opts4 .opt').forEach(function (b) {
       b.classList.toggle('is-on', b.getAttribute('data-val') === S.industry);
     });
@@ -3349,7 +3425,7 @@ details.acc[open] > summary{border-bottom:1px solid var(--line2);background:#FCF
     } else if (act === 'reset') {
       if (!window.confirm('입력한 내용을 모두 지울까요?')) return;
       try { localStorage.removeItem(KEY); } catch (e) {}
-      S.industry = 'bus'; S.examDate = U.todayISO();
+      S.industry = 'bus'; S.examDate = U.todayISO(); S.examTouched = false;
       S.license = { status: 'valid', suspendEnd: '' };
       S.parcel = false; S.docs = {}; S.cases = []; S.seq = 1; S.step = 1;
       S.reason = ''; S.ov = {}; S.removed = {}; S.indTouched = false;
@@ -3395,6 +3471,7 @@ details.acc[open] > summary{border-bottom:1px solid var(--line2);background:#FCF
     }
     var bind = el.getAttribute && el.getAttribute('data-bind');
     if (!bind) return;
+    if (bind === 'examDate') S.examTouched = true;
 
     if (bind.indexOf('doc:') === 0) {
       S.docs[bind.slice(4)] = el.checked;
