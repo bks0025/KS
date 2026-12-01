@@ -2787,6 +2787,14 @@ details.acc[open] > summary{border-bottom:1px solid var(--line2);background:#FCF
     optOpen: false
   };
 
+  /* 사유 문장이 바뀌면 위치로만 매기는 보정(ov)·삭제(removed) 키는 의미를 잃는다.
+     저장할 때 문장의 사건 구성(서명)을 함께 적어 두고, 복원할 때 달라졌으면 버린다. */
+  function editsSig() {
+    if (!S.reason || !S.reason.trim()) return '';
+    var p = TSVP.parse(S.reason, { today: S.examDate });
+    return (p.cases || []).map(function (c) { return c._k + ':' + c.type; }).join(',');
+  }
+
   /* ---------------- 저장 / 복원 ---------------- */
   function save() {
     try {
@@ -2794,6 +2802,7 @@ details.acc[open] > summary{border-bottom:1px solid var(--line2);background:#FCF
       for (var k in S) if (S.hasOwnProperty(k)) o[k] = S[k];
       /* 사유에서 다시 읽어 내는 사건은 저장하지 않는다 — 다음 입력에 옛 사건이 따라붙는 원인 */
       o.cases = realCases((S.cases || []).filter(function (c) { return c && c.manual; }));
+      o.editsSig = editsSig();
       localStorage.setItem(KEY, JSON.stringify(o));
     } catch (e) {}
   }
@@ -2819,6 +2828,8 @@ details.acc[open] > summary{border-bottom:1px solid var(--line2);background:#FCF
       if (typeof o.reason === 'string') S.reason = o.reason;
       if (o.ov && typeof o.ov === 'object') S.ov = o.ov;
       if (o.removed && typeof o.removed === 'object') S.removed = o.removed;
+      /* 저장된 보정·삭제 표시가 지금 문장의 사건과 맞는지 확인 — 아니면 버린다 */
+      if (o.editsSig !== editsSig()) { S.ov = {}; S.removed = {}; }
       S.parcel = !!o.parcel;
       S.seq = Math.max(1, (o.seq | 0));
       S.step = 1;
@@ -2981,6 +2992,21 @@ details.acc[open] > summary{border-bottom:1px solid var(--line2);background:#FCF
   }
 
   /* ---------------- 사유 → 판정 입력 ---------------- */
+  /* 지금 문장에 없는 사건키(c0:date·c1 등)의 보정·삭제 표시는 버린다.
+     위치로만 매기는 키라서 남겨 두면 다른 사건에 덮어써진다. */
+  function pruneEdits(p) {
+    var keys = {};
+    ((p && p.cases) || []).forEach(function (c) { if (c && c._k) keys[c._k] = 1; });
+    var changed = false;
+    Object.keys(S.ov || {}).forEach(function (k) {
+      if (!keys[String(k).split(':')[0]]) { delete S.ov[k]; changed = true; }
+    });
+    Object.keys(S.removed || {}).forEach(function (k) {
+      if (!keys[k]) { delete S.removed[k]; changed = true; }
+    });
+    if (changed) save();
+  }
+
   function parsedCtx() {
     if (!S.reason || !S.reason.trim()) {
       return { cases: S.cases, missing: [], facts: [], checks: [], notes: [], conditionals: [], keywords: [], empty: true };
@@ -2992,6 +3018,7 @@ details.acc[open] > summary{border-bottom:1px solid var(--line2);background:#FCF
       save();
       p = TSVP.parse(S.reason, { today: S.examDate });
     }
+    pruneEdits(p);
     var r0 = TSVP.resolve(p, { ov: S.ov, removed: S.removed, industry: S.industry, today: S.examDate });
     r0._parsed = p;
     return r0;
