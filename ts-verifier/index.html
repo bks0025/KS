@@ -805,7 +805,7 @@ details.acc[open] > summary{border-bottom:1px solid var(--line2);background:#FCF
 (function (root) {
   'use strict';
 
-  var VERSION = '1.0.0';
+  var VERSION = '1.1.0';
   var LAW_CHECKED = '2026-12-01';
 
   /* ------------------------------------------------------------------
@@ -921,6 +921,22 @@ details.acc[open] > summary{border-bottom:1px solid var(--line2);background:#FCF
       short: '기타 금고 이상',
       sentence: true,
       dateHint: '살인·강도·성범죄·마약·상습범 목록에 없는 죄(사기·횡령·폭행·교통사고 등)'
+    },
+    {
+      id: 'crime_org_114', group: '형사 전력',
+      label: '범죄단체가입·활동(형법 제114조) · 보이스피싱·사기',
+      short: '범죄단체(114조)',
+      sentence: true,
+      dateHint: '형법 제114조(범죄단체 구성·가입·활동), 제347조(사기), 제30조(공범), 범죄수익은닉법 — 특강법 제2조 제1항 열거죄가 아니어서 응시 결격 아님',
+      noDisqual: true
+    },
+    {
+      id: 'crime_org_violent_4', group: '형사 전력',
+      label: '폭력행위처벌법 제4조 범죄단체 구성·활동',
+      short: '폭처법 제4조',
+      sentence: true,
+      dateHint: '폭력행위 등 처벌에 관한 법률 제4조(단체 등의 구성·활동) — 특정강력범죄법 제2조 제1항 제6호',
+      taxiBasis: '시행령 제16조 제2항 — 특정강력범죄 전력'
     },
     {
       id: 'drunken_cancel', group: '운전면허 처분',
@@ -1187,6 +1203,10 @@ details.acc[open] > summary{border-bottom:1px solid var(--line2);background:#FCF
       if (fam === 'truck') return 0;
       return taxi ? tp.taxiYears : 2;
     }
+    /* 형법 제114조 범죄단체가입·활동(보이스피싱·사기·범죄수익은닉)은 어느 업종에서도 결격 아님 */
+    if (tp.id === 'crime_org_114') return 0;
+    /* 폭력행위처벌법 제4조는 특강법 제2조 제1항 제6호 — 여객(버스·택시)만 2년, 화물은 결격 아님 */
+    if (tp.id === 'crime_org_violent_4') return fam === 'truck' ? 0 : 2;
     return 0;
   }
 
@@ -1211,6 +1231,59 @@ details.acc[open] > summary{border-bottom:1px solid var(--line2);background:#FCF
       var startISO = isPrison ? c.endDate : c.confDate;
       var yearsForSentence = isPrison ? 2 : probYears;
       var startLabel = isPrison ? '집행종료일' : '형 확정일';
+
+      /* 형법 제114조 범죄단체가입·활동 — 보이스피싱·사기·범죄수익은닉법
+         특강법 제2조 제1항 열거죄가 아니어서 버스·택시·화물 모두 응시 결격이 아니다.
+         (특가법 제5조의8은 2016.1.6. 개정으로 특강법 제2조 제1항 제6호에서 빠졌고,
+          지금 제6호는 폭력행위처벌법 제4조만 가리킨다.) */
+      if (t.id === 'crime_org_114') {
+        out.push(item({
+          m: 3, level: 'clear', tag: '결격 아님', label: t.short,
+          start: parseISO(startISO) ? startISO : '',
+          text: '형법 제114조(범죄단체가입·활동)·사기(제347조)·범죄수익은닉법은 여객법 제24조 제3항·특정강력범죄법 제2조 열거 죄명에 해당하지 않아 시험응시 결격자가 아닙니다. (단, 폭력행위 등 처벌에 관한 법률 제4조가 적용된 경우만 특강법 제2조 제1항 제6호 결격)'
+        }));
+        if (fam === 'truck') {
+          out.push(item({
+            m: 3, level: 'info', tag: '화물법 제9조의2', label: '택배·물류 종사 제한 참고',
+            text: '일반 화물운송 종사자격시험 응시 결격은 아니지만, 택배서비스사업의 운전업무는 화물법 제9조의2에 따라 사기 등 재산범죄 전력이 있으면 종사가 제한될 수 있습니다(최대 20년, 시행령 위임).'
+          }));
+        }
+        return out;
+      }
+
+      /* 폭력행위처벌법 제4조(단체 등의 구성·활동) — 특강법 제2조 제1항 제6호
+         실형은 집행종료일부터 2년, 집행유예는 유예기간 중 결격. 화물은 결격 아님. */
+      if (t.id === 'crime_org_violent_4') {
+        if (fam === 'truck') {
+          out.push(item({
+            m: 3, level: 'clear', tag: '화물 자격 결격 아님', label: t.short,
+            text: '화물법 제9조 제1호는 화물자동차 운수사업법을 위반한 징역 이상의 형만 결격으로 규정합니다. 폭력행위처벌법 제4조(특강법 제2조 제1항 제6호) 전력은 화물운송 종사자격 결격이 아니고, 택배서비스 운전업무만 법 제9조의2로 제한됩니다.'
+          }));
+          if (ctx.parcel) {
+            out.push(block('화물법 제9조의2 제1항 제1호', '택배 운전업무 제한', startISO, isPrison ? 20 : probYears,
+              '택배서비스사업의 운전업무는 자격 취득과 별개로 제한됩니다(최대 20년).', '시행령상 기간 확인'));
+          }
+          return out;
+        }
+        var vAnchor = isPrison
+          ? prisonAnchor(c)
+          : (parseISO(c.confDate) ? { start: c.confDate, est: false } : null);
+        yearBlock(vAnchor, isPrison ? 2 : probYears, {
+          tag: '특강법 제2조 제1항 제6호 · ' + art(fam, '제24조 제3항 제1호 가목'),
+          label: t.short,
+          text: isPrison
+            ? '폭력행위 등 처벌에 관한 법률 제4조(단체 등의 구성·활동)는 특정강력범죄법 제2조 제1항 제6호의 특정강력범죄입니다. 금고 이상의 실형을 선고받고 그 집행이 끝나거나 면제된 날부터 2년간 여객법 제24조 제3항 제1호에 따라 결격입니다.'
+            : '같은 죄로 금고 이상의 집행유예를 선고받아 유예기간 중이면 결격입니다. 유예기간이 끝나면 형 선고의 효력이 상실되어(형법 제65조) 해제됩니다.',
+          note: isPrison ? '' : '유예기간 만료일까지 결격'
+        }, ctx).forEach(function (x) { out.push(x); });
+        if (taxi) {
+          out.push(item({
+            m: 3, level: 'info', tag: '여객법 제24조 제4항·시행령 제16조', label: '택시 가중 규정',
+            text: '일반·개인택시는 제4항에 따라 특정강력범죄 전력 시 위 2년과 별도로 최대 20년 범위의 가중 기간이 적용될 수 있습니다. 접수기관에서 확인해 주십시오.'
+          }));
+        }
+        return out;
+      }
       /* 성범죄는 출소일이 입력되지 않아도 형 확정일 + 형기로 추정해 판정한다
          (버스·화물은 애초에 그 죄로 결격이 아니다). */
       var anch = (isPrison && t.id === 'sexual_offense')
@@ -1803,7 +1876,9 @@ details.acc[open] > summary{border-bottom:1px solid var(--line2);background:#FCF
     { label: '특가법 뺑소니 취소', text: '특가법 뺑소니 면허취소 2023.1.5' },
     { label: '음주취소 5년 경과', text: '음주운전 면허취소 2021.9.10' },
     { label: '난폭운전 취소', text: '난폭운전 면허취소 2024.5.2' },
-    { label: '마약 실형', text: '마약 투약 징역 1년 6개월 2023.6.30 확정' }
+    { label: '마약 실형', text: '마약 투약 징역 1년 6개월 2023.6.30 확정' },
+    { label: '보이스피싱 범죄단체(114조)', text: '2023.12.22 확정 범죄단체가입·활동 징역 4년(형법 제114조·제347조·범죄수익은닉법)' },
+    { label: '폭처법 제4조 범죄단체', text: '폭처법 제4조 단체 구성·가입 2023.12.22 확정 징역 4년, 2025.6.30 출소' }
   ];
 
   /* 죄명·사유 키워드 (들어오는 순서가 판정 사건 생성 순서) */
@@ -1814,6 +1889,10 @@ details.acc[open] > summary{border-bottom:1px solid var(--line2);background:#FCF
     { key: 'unlicensed',  re: /(무면허|면허\s*없이|정지\s*중\s*운전|무자격\s*운전)/ },
     { key: 'drug_drive',  re: /(약물\s*운전|약물운전|약물\s*측정\s*거부)/ },
     { key: 'drunk',       re: /(음주\s*운전|음주운전|음주\s*측정\s*거부|음주측정거부|술\s*(?:을\s*)?(?:먹고|마시고)\s*운전|음주)/ },
+    { key: 'crime_org',   re: /(범죄\s*단체|보이스\s*피싱|형법\s*제?\s*114\s*조|제\s*114\s*조|114\s*조)/ },
+    { key: 'crim_proceeds', re: /(범죄수익\s*은닉|범죄수익은닉)/ },
+    { key: 'fraud347',    re: /(제\s*347\s*조|347\s*제|347\s*조)/ },
+    { key: 'forfeit',     re: /(추징금|추징)/ },
     { key: 'sexual',      re: /(아청법|아동\s*[·ㆍ\s]?\s*청소년[^.]{0,12}성(?:범죄|폭력)|성폭력|성폭행|성폭력처벌법|강간|강제추행|성추행|성착취|준강간|유사강간|몰카)/ },
     { key: 'strong',      re: /(특정강력|특강법|특가법|살인|강도|흉기|합동|상습|약취|유인|방화|조직폭력|폭력행위|치상)/ },
     { key: 'drug',        re: /(마약|향정|대마|필로폰|코카인|메스암페타민|엑스터시|야바)/ },
@@ -1901,7 +1980,14 @@ details.acc[open] > summary{border-bottom:1px solid var(--line2);background:#FCF
         var m = r.re.exec(str);
         if (!m) return;
         var at = base + m.index;
-        cands.push({ role: r.role, dist: Math.abs(at - idx), pri: r.pri });
+        /* 낱말과 날짜 사이의 「건너뛴 글자 수」로 가른다.
+           앞낱말은 끝나는 지점부터, 뒷낱말은 시작하는 지점부터 재야
+           「… 위반 징역 2년 2022.5.10 확정」에서 뒤의 「확정」이 이긴다. */
+        var gap;
+        if (at + m[0].length <= idx) gap = idx - (at + m[0].length);
+        else if (at >= idx + len) gap = at - (idx + len);
+        else gap = 0;
+        cands.push({ role: r.role, dist: gap, pri: r.pri });
       });
     }
     scan(pre, preStart);
@@ -2038,6 +2124,7 @@ details.acc[open] > summary{border-bottom:1px solid var(--line2);background:#FCF
     out.text = t;
     if (!t) return out;
     out.empty = false;
+    out.forfeit = /(추징금|추징)/.test(t);
 
     var ind = detectIndustry(t);
     out.industry = ind.key;
@@ -2180,17 +2267,42 @@ details.acc[open] > summary{border-bottom:1px solid var(--line2);background:#FCF
       mk('drug', hits.drug.pos, '마약류 범죄');
     }
 
+    /* --- ⑧-2 범죄단체 가입·활동 — 형법 제114조 vs 폭력행위처벌법 제4조 --- */
+    /* 폭력행위처벌법(=폭처법) 제4조만 특강법 제2조 제1항 제6호의 특정강력범죄다.
+       형법 제114조·사기·범죄수익은닉법은 열거죄가 아니므로 결격이 아니다. */
+    var vio4 = /(폭력\s*행위|폭처법)[^.]{0,30}?제?\s*4\s*조/.test(t) ||
+               /제?\s*4\s*조[^.]{0,16}(폭력\s*행위|폭처법)/.test(t);
+    var careOrg = !!(hits.crime_org || vio4);
+    if (careOrg) {
+      var arts = [];
+      if (vio4) arts.push('폭력행위처벌법 제4조');
+      if (/114\s*조/.test(t)) arts.push('형법 제114조(범죄단체가입·활동)');
+      if (/제\s*347\s*조|347\s*제|347\s*조/.test(t) || /사기/.test(t)) arts.push('형법 제347조(사기)');
+      if (/제\s*30\s*조|형법\s*제?\s*30\s*조/.test(t)) arts.push('형법 제30조(공범)');
+      if (/범죄수익\s*은닉/.test(t)) arts.push('범죄수익은닉법');
+      mk(vio4 ? 'crime_org_violent_4' : 'crime_org_114',
+        hits.crime_org ? hits.crime_org.pos : 0,
+        vio4 ? '폭처법 제4조 범죄단체 구성·활동' : '범죄단체가입·활동(형법 제114조)',
+        { articles: arts.join(' · ') });
+      if (vio4 && !hits.crime_org) {
+        out.notes.push({ tag: '폭처법 제4조', label: '특강법 제2조 제1항 제6호', text: '폭력행위 등 처벌에 관한 법률 제4조(단체 등의 구성·활동)는 특정강력범죄법 제2조 제1항 제6호의 특정강력범죄입니다. 이 경우만 여객법 제24조 제3항 제1호의 2년 결격이 적용됩니다.' });
+      }
+    }
+    if (out.forfeit && !sent.fine) {
+      out.notes.push({ tag: '추징', label: '벌금 아님', text: '추징(추징금)은 벌금형이 아니므로 결격사유 판단(형량·벌금)에는 영향이 없습니다.' });
+    }
+
     /* --- ⑨ 특정강력·특가법 --- */
     if (hits.strong) {
-      var otherViolent = /(살인|강도|약취|유인|방화|조직폭력|폭력행위|상습)/.test(t);
+      var otherViolent = /(살인|강도|약취|유인|방화|조직폭력|상습)/.test(t) || (!careOrg && /폭력행위/.test(t));
       var generic = /(특가법|특강법|특정강력)/.test(t);
       if (otherViolent || (generic && !hits.sexual && !hits.hit_run && !hits.retaliatory && !hits.reckless)) {
         mk('strong_felony', hits.strong.pos, '특정강력·특가법 범죄');
       }
     }
 
-    /* --- ⑩ 재산범죄 --- */
-    if (hits.property && !hits.strong) {
+    /* --- ⑩ 재산범죄 (범죄단체 단일죄명의 사기는 그 사건에 병합해 표시한다) --- */
+    if (hits.property && !hits.strong && !(careOrg && /사기|347/.test(hits.property.word))) {
       mk('other_felony', hits.property.pos, '재산범죄(절도·사기 등)');
       if (out.parcel || /택배/.test(t)) {
         out.notes.push({ tag: '택배 운전업무', label: '화물법 제9조의2', text: '택배서비스사업의 운전업무는 자격과 별개로 제한됩니다. 절도·사기 등 재산범죄 전력이 있으면 화물법 제9조의2에 따라 최대 20년 종사할 수 없습니다.' });
@@ -2448,8 +2560,9 @@ details.acc[open] > summary{border-bottom:1px solid var(--line2);background:#FCF
       facts.push({ k: '사유', v: (c._label || tp.short || '처분') });
       if (tp.sentence) {
         facts.push({ k: '형', v: c.sentence === 'probation' ? ('집행유예 ' + (c.probYears || 2) + '년') : ('실형' + (parsed.sentence && parsed.sentence.prisonY ? ' (징역 ' + parsed.sentence.prisonY + '년' + (parsed.sentence.prisonM ? ' ' + parsed.sentence.prisonM + '개월' : '') + ')' : '')) });
+        if (c.articles) facts.push({ k: '적용 법조', v: c.articles });
         facts.push({ k: '형 확정일', v: c.confDate ? dot(c.confDate) : '미확인', miss: !c.confDate });
-        if (c.sentence !== 'probation') {
+        if (c.sentence !== 'probation' && !tp.noDisqual) {
           var an = TSV.prisonAnchor(c);
           facts.push({
             k: '집행종료일',
@@ -2470,6 +2583,7 @@ details.acc[open] > summary{border-bottom:1px solid var(--line2);background:#FCF
     });
     if (parsed.disp && parsed.disp.months) facts.push({ k: '정지기간', v: parsed.disp.months + '개월' });
     if (parsed.sentence && parsed.sentence.fine) facts.push({ k: '벌금', v: fineLabel(parsed.sentence.fine).replace(/^벌금\s*/, '') });
+    if (parsed.forfeit) facts.push({ k: '추징', v: '있음 — 벌금 아님(결격 영향 없음)' });
 
     /* 보완 입력으로 해소된 확인 항목은 내린다 */
     var checks = (parsed.checks || []).filter(function (c) {
@@ -2674,7 +2788,15 @@ details.acc[open] > summary{border-bottom:1px solid var(--line2);background:#FCF
   };
 
   /* ---------------- 저장 / 복원 ---------------- */
-  function save() { try { localStorage.setItem(KEY, JSON.stringify(S)); } catch (e) {} }
+  function save() {
+    try {
+      var o = {};
+      for (var k in S) if (S.hasOwnProperty(k)) o[k] = S[k];
+      /* 사유에서 다시 읽어 내는 사건은 저장하지 않는다 — 다음 입력에 옛 사건이 따라붙는 원인 */
+      o.cases = realCases((S.cases || []).filter(function (c) { return c && c.manual; }));
+      localStorage.setItem(KEY, JSON.stringify(o));
+    } catch (e) {}
+  }
   function load() {
     try {
       var raw = localStorage.getItem(KEY);
@@ -2687,7 +2809,13 @@ details.acc[open] > summary{border-bottom:1px solid var(--line2);background:#FCF
       S.examTouched = false;
       if (o.license && o.license.status) S.license = { status: o.license.status, suspendEnd: o.license.suspendEnd || '' };
       if (o.docs && typeof o.docs === 'object') S.docs = o.docs;
-      if (Array.isArray(o.cases)) S.cases = o.cases.filter(function (c) { return c && c.type && TSV.TYPE[c.type]; });
+      /* 직접 추가한 사건만 남긴다. 사유 없이 껍데기만 있는 항목은 버린다. */
+      if (Array.isArray(o.cases)) {
+        S.cases = o.cases.filter(function (c) {
+          if (!c || !c.manual || !c.type || !TSV.TYPE[c.type]) return false;
+          return !!(U.parseISO(c.date) || U.parseISO(c.confDate) || U.parseISO(c.endDate) || c.convDate);
+        });
+      }
       if (typeof o.reason === 'string') S.reason = o.reason;
       if (o.ov && typeof o.ov === 'object') S.ov = o.ov;
       if (o.removed && typeof o.removed === 'object') S.removed = o.removed;
@@ -2712,9 +2840,16 @@ details.acc[open] > summary{border-bottom:1px solid var(--line2);background:#FCF
   }
   function newCase(type) {
     S.seq++;
-    var c = { id: S.seq, type: type || 'drunken_cancel', manual: true };
+    /* 사유를 지정하지 않은 자리표시자 — 예전에는 기본값이 하필 '음주취소'여서
+       다른 사유를 입력해도 「음주 취소: 면허취소일이 입력되지 않았습니다」가 따라붙었다. */
+    var c = { id: S.seq, type: type || '', manual: true };
+    if (!c.type) c.pending = true;
     applyDefaults(c);
     return c;
+  }
+  /* 판정에 쓰이는 실제 사건만 — 사유 미선택 자리표시자는 뺀다 */
+  function realCases(list) {
+    return (list || []).filter(function (c) { return c && c.type && TSV.TYPE[c.type]; });
   }
   function applyDefaults(c) {
     var t = TSV.TYPE[c.type];
@@ -2734,7 +2869,7 @@ details.acc[open] > summary{border-bottom:1px solid var(--line2);background:#FCF
       license: S.license,
       parcel: S.parcel,
       docs: S.docs,
-      cases: S.cases,
+      cases: realCases(S.cases),
       extraChecks: ctxp.checks || [],
       extraNotes: ctxp.notes || []
     });
@@ -2863,7 +2998,7 @@ details.acc[open] > summary{border-bottom:1px solid var(--line2);background:#FCF
   }
 
   function evaluateWith(r0, ind) {
-    var manual = (S.cases || []).filter(function (c) { return c && c.manual; });
+    var manual = realCases((S.cases || []).filter(function (c) { return c && c.manual; }));
     return TSV.evaluateAll({
       industry: ind === 'all' ? 'bus' : ind,
       examDate: S.examDate,
@@ -2877,6 +3012,7 @@ details.acc[open] > summary{border-bottom:1px solid var(--line2);background:#FCF
   }
 
   function syncCases(r0) {
+    /* 직접 추가한 사건은 사유 미선택 자리표시자라도 화면에 남겨 둔다 */
     var manual = (S.cases || []).filter(function (c) { return c && c.manual; });
     var list = (r0.cases || []).map(function (c) {
       var o = {};
@@ -2894,7 +3030,7 @@ details.acc[open] > summary{border-bottom:1px solid var(--line2);background:#FCF
     h += '<div class="empty" style="border-style:solid;background:#f8faff">' +
       '<b>발생 사유를 한 줄 적어 주세요</b>' +
       '「음주운전 면허취소 2021.9.10」처럼 사유·처분·날짜를 함께 적으면 바로 판정합니다.</div>';
-    h += '<p class="note" style="margin-top:12px">읽어 내는 것 — 사유(보복운전·음주·무면허·땡소니·성범죄·마약·특강법 등), 처분(면허정지·취소), 형량(징역·집행유예·벌금), 날짜(확정·출소·취소), 업종(버스·택시·화물).</p>';
+    h += '<p class="note" style="margin-top:12px">읽어 내는 것 — 사유(보복운전·음주·무면허·땡소니·성범죄·마약·범죄단체(형법 제114조)·폭처법 제4조·특강법 등), 처분(면허정지·취소), 형량(징역·집행유예·벌금·추징), 날짜(확정·출소·취소), 업종(버스·택시·화물).</p>';
     h += '</div></div>';
     return h;
   }
@@ -3092,7 +3228,7 @@ details.acc[open] > summary{border-bottom:1px solid var(--line2);background:#FCF
   /* ---------------- 업종 비교 ---------------- */
   function cmpAllHTML(r0) {
     var h = '<div class="card"><div class="card-h"><h2>업종 3종 비교</h2><span class="who">같은 사유 · 업종만 다르게</span></div><div class="card-b"><div class="cmp3">';
-    var manual = (S.cases || []).filter(function (c) { return c && c.manual; });
+    var manual = realCases((S.cases || []).filter(function (c) { return c && c.manual; }));
     ['bus', 'taxi', 'truck'].forEach(function (k) {
       var res = evaluateWith(r0, k);
       var hd = TSVP.headline(res, r0);
@@ -3231,6 +3367,7 @@ details.acc[open] > summary{border-bottom:1px solid var(--line2);background:#FCF
     var h = '<div class="case" data-id="' + c.id + '">';
     h += '<div class="case-h"><span class="num">' + (idx + 1) + '</span>';
     h += '<select data-bind="case:' + c.id + '.type">';
+    if (!c.type) h += '<option value="" selected>— 사유 선택 —</option>';
     Object.keys(groups).forEach(function (g) {
       h += '<optgroup label="' + esc(g) + '">';
       groups[g].forEach(function (x) {
@@ -3243,6 +3380,11 @@ details.acc[open] > summary{border-bottom:1px solid var(--line2);background:#FCF
     h += '</div>';
 
     h += '<div class="case-b">';
+    if (!c.type) {
+      h += '<p class="case-hint">사유를 고르면 날짜·형량 입력란이 나타납니다. 사유를 고르지 않은 항목은 판정에 쓰이지 않습니다.</p>';
+      h += '</div></div>';
+      return h;
+    }
     if (t.dateHint) h += '<p class="case-hint">' + esc(t.dateHint) + '</p>';
 
     if (t.sentence) {
@@ -3642,6 +3784,7 @@ details.acc[open] > summary{border-bottom:1px solid var(--line2);background:#FCF
     } else if (act === 'example') {
       S.reason = el.getAttribute('data-val') || '';
       S.indTouched = false;
+      dropStaleEdits();
       var ta = $('#reasonInput');
       if (ta) ta.value = S.reason;
       save();
@@ -3663,7 +3806,7 @@ details.acc[open] > summary{border-bottom:1px solid var(--line2);background:#FCF
     } else if (act === 'toStep2') {
       S.step = 2; save(); render();
     } else if (act === 'addCase') {
-      S.cases.push(newCase('drunken_cancel'));
+      S.cases.push(newCase());
       save();
       if (S.step === 1) refreshDesk(); else render({ keepScroll: true });
     } else if (act === 'delCase') {
@@ -3770,6 +3913,7 @@ details.acc[open] > summary{border-bottom:1px solid var(--line2);background:#FCF
       if (field === 'type') {
         c.type = val;
         c.sentence = ''; c.scope = ''; c.qualType = '';
+        delete c.pending;
         ['endDate', 'confDate', 'date', 'convDate'].forEach(function (k) { c[k] = ''; });
         c.strongFlag = false;
         applyDefaults(c);
@@ -3807,9 +3951,19 @@ details.acc[open] > summary{border-bottom:1px solid var(--line2);background:#FCF
     onAct(el.getAttribute('data-act'), el);
   });
 
+  /* 입력이 바뀌면 이전 문장에 맞춰 둔 보정·삭제 표시는 버린다.
+     보정 키(c0:date 등)는 위치로만 구분되기 때문에 그대로 두면
+     새 문장의 엉뚱한 사건에 옛 날짜·삭제가 덮어써진다. */
+  function dropStaleEdits() {
+    if (S.ov && Object.keys(S.ov).length) S.ov = {};
+    if (S.removed && Object.keys(S.removed).length) S.removed = {};
+  }
+
   var liveTimer = null;
   function onReasonInput(el) {
-    S.reason = el.value;
+    var next = el.value;
+    if (next !== S.reason) dropStaleEdits();
+    S.reason = next;
     save();
     updatePreview();
     clearTimeout(liveTimer);
