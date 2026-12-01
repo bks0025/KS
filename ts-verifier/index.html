@@ -1,0 +1,3495 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#F3F2EE">
+<meta name="color-scheme" content="light">
+<title>자격시험 결격사유 검증 데스크 — 버스·택시·화물</title>
+<link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css" media="print" onload="this.media='all'">
+<noscript><link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css"></noscript>
+<style>
+/* =====================================================================
+   TS 결격사유 검증 데스크 — 모던 리디자인 (2026)
+   팔레트: 웜 미스트 배경 · 순백 카드 · 차콜 잉크 · 인디고 블루 포인트
+   ===================================================================== */
+:root{
+  --bg:#F3F2EE;
+  --card:#FFFFFF;
+  --ink:#191F28;
+  --ink2:#4E5968;
+  --ink3:#6F7B8A;
+  --ink4:#A3ABB6;
+  --line:rgba(17,24,39,.075);
+  --line2:rgba(17,24,39,.05);
+  --accent:#3182F6;
+  --accent-2:#1B64DA;
+  --accent-bg:#E8F3FF;
+  --accent-line:rgba(49,130,246,.20);
+  --green:#0A7B52;  --green-bg:#E8FAF3;  --green-line:rgba(10,123,82,.18);
+  --red:#D12C38;    --red-bg:#FDEEEF;    --red-line:rgba(209,44,56,.18);
+  --amber:#B45309;  --amber-bg:#FFF4E5;  --amber-line:rgba(180,83,9,.20);
+  --violet:#6B4ACD; --violet-bg:#F3EFFC;
+  --sh1:0 1px 2px rgba(16,24,40,.05), 0 1px 3px rgba(16,24,40,.04);
+  --sh2:0 1px 2px rgba(16,24,40,.04), 0 10px 28px -18px rgba(16,24,40,.26);
+  --sh3:0 2px 6px rgba(16,24,40,.05), 0 24px 52px -30px rgba(16,24,40,.34);
+  --r:22px;
+  --r2:16px;
+  --font:"Pretendard Variable",Pretendard,-apple-system,BlinkMacSystemFont,"Apple SD Gothic Neo","Malgun Gothic","Noto Sans KR","Segoe UI",Roboto,sans-serif;
+}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;padding:0}
+html{scroll-behavior:smooth}
+body{
+  background:linear-gradient(180deg,#F8F8F5 0%,#F4F3EF 420px,#F3F2EE 100%) fixed;
+  color:var(--ink);
+  font-family:var(--font);
+  font-size:15px;
+  line-height:1.65;
+  letter-spacing:-.01em;
+  -webkit-text-size-adjust:100%;
+  -webkit-font-smoothing:antialiased;
+  text-rendering:optimizeLegibility;
+  padding-bottom:calc(96px + env(safe-area-inset-bottom));
+}
+h1,h2,h3,h4{margin:0;line-height:1.4;font-weight:800;letter-spacing:-.028em}
+p{margin:0}
+b,strong{font-weight:700;letter-spacing:-.015em}
+button{font-family:inherit;font-size:inherit;color:inherit;cursor:pointer}
+input,select,textarea{font-family:inherit;font-size:16px;color:var(--ink);letter-spacing:-.01em}
+a{color:var(--accent-2);text-decoration:none}
+::selection{background:rgba(49,130,246,.18)}
+:focus-visible{outline:2px solid rgba(49,130,246,.55);outline-offset:2px}
+.app{max-width:1080px;margin:0 auto;padding:0 0 12px}
+
+/* ---------- header ---------- */
+.top{
+  position:relative;overflow:hidden;
+  padding:30px 22px 26px;
+  background:
+    radial-gradient(88% 130% at 100% -20%,rgba(49,130,246,.13),rgba(49,130,246,0) 64%),
+    radial-gradient(62% 110% at -8% -35%,rgba(107,74,205,.10),rgba(107,74,205,0) 62%),
+    linear-gradient(180deg,#FDFDFB 0%,#F9F9F5 58%,#F3F2EE 100%);
+  border-bottom:1px solid var(--line);
+}
+.brand{display:flex;gap:14px;align-items:center;position:relative;z-index:1}
+.seal{
+  width:48px;height:48px;flex:0 0 48px;border-radius:15px;display:grid;place-items:center;font-size:22px;
+  background:linear-gradient(145deg,#FFFFFF 0%,#EFF4FF 100%);
+  border:1px solid rgba(49,130,246,.18);
+  box-shadow:0 2px 6px rgba(49,130,246,.10),inset 0 1px 0 #fff;
+}
+.brand h1{font-size:19.5px;letter-spacing:-.035em}
+.brand p{font-size:12.5px;color:var(--ink3);margin-top:5px;letter-spacing:-.015em;font-weight:500}
+.top-meta{
+  margin-top:18px;display:flex;flex-wrap:wrap;gap:6px;align-items:center;
+  font-size:11.5px;color:var(--ink3);position:relative;z-index:1;font-weight:500;
+}
+.top-meta .tagline{
+  background:rgba(255,255,255,.86);border:1px solid var(--line);border-radius:999px;
+  padding:4px 11px;color:var(--ink2);box-shadow:var(--sh1);
+}
+
+/* ---------- tabs ---------- */
+.tabs{
+  position:sticky;top:0;z-index:30;display:flex;justify-content:center;
+  padding:12px 16px;
+  background:rgba(243,242,238,.96);
+  -webkit-backdrop-filter:saturate(160%) blur(18px);
+  backdrop-filter:saturate(180%) blur(18px);
+  border-bottom:1px solid var(--line);
+}
+.tabtrack{
+  display:flex;gap:4px;width:100%;max-width:440px;
+  background:rgba(17,24,39,.07);border-radius:999px;padding:4px;
+}
+.tab{
+  flex:1;border:0;background:transparent;border-radius:999px;padding:10px 10px;
+  font-size:13.5px;font-weight:700;letter-spacing:-.02em;color:var(--ink2);
+  transition:color .18s ease,background .18s ease,box-shadow .18s ease;
+}
+.tab:hover{color:var(--ink)}
+.tab.is-on{
+  background:#fff;color:var(--ink);
+  box-shadow:0 1px 2px rgba(16,24,40,.08),0 4px 12px -6px rgba(16,24,40,.28);
+}
+.tab.is-on:hover{color:var(--ink)}
+@media(min-width:720px){
+  .tab{flex:1;padding:10px 26px;font-size:14px}
+}
+
+main{padding:20px 16px 0}
+.view[hidden]{display:none}
+
+/* ---------- stepper ---------- */
+.stepper{display:flex;gap:8px;margin-bottom:18px;overflow-x:auto;scrollbar-width:none}
+.stepper::-webkit-scrollbar{display:none}
+.stepchip{
+  flex:1 1 0;min-width:0;display:flex;align-items:center;justify-content:center;gap:6px;white-space:nowrap;
+  background:#fff;border:1px solid var(--line);border-radius:999px;padding:9px 10px;
+  font-size:12px;color:var(--ink3);font-weight:700;letter-spacing:-.02em;
+  box-shadow:var(--sh1);transition:color .18s,background .18s,box-shadow .18s,border-color .18s;
+}
+.stepchip b{
+  width:19px;height:19px;border-radius:50%;display:grid;place-items:center;
+  background:#F2F4F6;color:var(--ink3);font-size:10.5px;font-weight:800;
+}
+.stepchip.is-done{color:var(--green);border-color:var(--green-line);background:#F4FCF9}
+.stepchip.is-done b{background:var(--green);color:#fff}
+.stepchip.is-on{border-color:transparent;background:linear-gradient(180deg,#3D8CFF,#3182F6);color:#fff;box-shadow:0 10px 22px -14px rgba(49,130,246,.95),inset 0 1px 0 rgba(255,255,255,.22)}
+.stepchip.is-on b{background:rgba(255,255,255,.24);color:#fff}
+
+/* ---------- cards ---------- */
+.card{
+  background:var(--card);border:1px solid var(--line);border-radius:var(--r);
+  box-shadow:var(--sh2);margin-bottom:18px;overflow:hidden;
+}
+.card-h{
+  display:flex;align-items:center;gap:10px;padding:20px 22px 16px;border-bottom:1px solid var(--line2);
+}
+.card-h h2{font-size:16.5px;letter-spacing:-.03em}
+.card-h .who{
+  margin-left:auto;font-size:11px;color:var(--ink2);letter-spacing:-.015em;font-weight:600;
+  background:#F4F5F7;border-radius:999px;padding:4px 10px;white-space:nowrap;
+}
+.card-b{padding:22px}
+.stepn{
+  width:26px;height:26px;flex:0 0 26px;border-radius:9px;display:grid;place-items:center;
+  background:var(--accent-bg);color:var(--accent-2);font-size:12.5px;font-weight:800;
+}
+.lb{display:block;font-size:12.5px;font-weight:700;color:var(--ink2);margin:22px 0 9px;letter-spacing:-.015em}
+.lb:first-child{margin-top:0}
+.lb .opt{font-weight:500;color:var(--ink3);margin-left:5px;font-size:11.5px;letter-spacing:-.01em}
+
+/* ---------- industry options ---------- */
+.opts{display:grid;grid-template-columns:repeat(3,1fr);gap:9px}
+.opts .opt{
+  border:1px solid var(--line);background:#FCFCFD;border-radius:16px;padding:14px 8px;
+  text-align:center;transition:border-color .18s,background .18s,box-shadow .18s,transform .18s;color:var(--ink);
+}
+.opts .opt:hover{border-color:var(--accent-line);background:#fff;box-shadow:var(--sh2);transform:translateY(-1px)}
+.opts .opt .ic{font-size:22px;display:block;line-height:1.25}
+.opts .opt .nm{display:block;font-weight:700;font-size:14px;margin-top:4px;letter-spacing:-.02em}
+.opts .opt .sb{display:block;font-size:10.5px;color:var(--ink3);margin-top:2px;line-height:1.4;font-weight:500}
+.opts .opt.is-on{border-color:var(--accent);background:linear-gradient(180deg,#F7FBFF,#EAF3FF);box-shadow:0 8px 20px -14px rgba(49,130,246,.85)}
+.opts .opt.is-on .nm{color:var(--accent-2)}
+
+/* ---------- fields ---------- */
+input[type=date],input[type=text],select{
+  width:100%;border:1px solid var(--line);border-radius:14px;padding:12px 14px;
+  background:#FBFBFC;outline:none;transition:border-color .18s,box-shadow .18s,background .18s;
+  min-height:48px;font-variant-numeric:tabular-nums;
+}
+input[type=date]:hover,select:hover{background:#fff;border-color:rgba(17,24,39,.13)}
+input[type=date]:focus,select:focus{border-color:var(--accent);background:#fff;box-shadow:0 0 0 4px rgba(49,130,246,.10)}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.field{min-width:0}
+.field > span{display:block;font-size:11.5px;color:var(--ink2);font-weight:600;margin-bottom:6px;letter-spacing:-.01em}
+
+/* segmented */
+.seg{display:flex;background:#F2F4F6;border-radius:14px;padding:4px;gap:4px}
+.seg button{
+  flex:1;border:0;background:transparent;padding:10px 8px;border-radius:11px;
+  font-size:13px;font-weight:700;color:var(--ink3);letter-spacing:-.02em;
+  transition:background .18s,color .18s,box-shadow .18s;
+}
+.seg button:hover{color:var(--ink2)}
+.seg button.is-on{background:#fff;color:var(--ink);box-shadow:0 1px 2px rgba(17,24,39,.06),0 2px 8px -4px rgba(17,24,39,.20)}
+.seg button.is-on.warn{color:var(--red)}
+
+/* toggle */
+.toggle{display:flex;align-items:flex-start;gap:11px;padding:13px 14px;border:1px solid var(--line);border-radius:14px;background:#FBFBFC;margin-top:9px;transition:border-color .18s,background .18s}
+.toggle:hover{border-color:rgba(17,24,39,.13);background:#fff}
+.toggle input{width:20px;height:20px;margin:1px 0 0;flex:0 0 20px;accent-color:var(--accent);cursor:pointer}
+.toggle span{font-size:12.8px;color:var(--ink2);line-height:1.55}
+.toggle b{display:block;font-size:13.5px;color:var(--ink);margin-bottom:2px}
+
+/* docs */
+.docs{display:grid;gap:8px}
+.doc{display:flex;align-items:center;gap:11px;padding:11px 13px;border:1px solid var(--line);border-radius:14px;background:#FBFBFC;transition:background .18s,border-color .18s}
+.doc:hover{background:#fff;border-color:rgba(17,24,39,.13)}
+.doc input{width:19px;height:19px;flex:0 0 19px;accent-color:var(--green);cursor:pointer}
+.doc .t{font-size:13.5px;flex:1;color:var(--ink2)}
+.doc .need{font-size:10.5px;color:var(--ink3);border:1px solid var(--line);border-radius:999px;padding:2px 8px;white-space:nowrap;font-weight:600;background:#fff}
+.doc .need.on{color:var(--amber);border-color:var(--amber-line);background:var(--amber-bg)}
+.doc.is-need{background:#FFFCF7;border-color:rgba(180,83,9,.14)}
+.doc.is-need:hover{background:#FFF9F0}
+
+/* ---------- case cards ---------- */
+.case{border:1px solid var(--line);border-radius:18px;background:#fff;margin-bottom:12px;overflow:hidden;box-shadow:var(--sh1)}
+.case-h{display:flex;align-items:center;gap:9px;padding:12px 13px;background:#FAFAFB;border-bottom:1px solid var(--line2)}
+.case-h .num{
+  width:22px;height:22px;flex:0 0 22px;border-radius:7px;background:var(--accent-bg);color:var(--accent-2);
+  display:grid;place-items:center;font-size:11.5px;font-weight:800;
+}
+.case-h select{flex:1;min-height:42px;padding:7px 10px;font-size:13.5px;font-weight:700;background:#fff;border-radius:11px}
+.case-h .del{
+  border:1px solid var(--line);background:#fff;width:36px;height:36px;border-radius:11px;
+  color:var(--ink3);font-size:14px;line-height:1;transition:color .18s,border-color .18s,background .18s;
+}
+.case-h .del:hover{color:var(--red);border-color:var(--red-line);background:var(--red-bg)}
+.case-b{padding:14px}
+.case-hint{font-size:11.5px;color:var(--ink3);margin-bottom:11px;line-height:1.6}
+.empty{
+  border:1px dashed rgba(17,24,39,.14);border-radius:18px;padding:28px 18px;text-align:center;
+  color:var(--ink3);font-size:13px;background:#FBFBFC;line-height:1.7;
+}
+.empty b{display:block;color:var(--ink);font-size:14px;margin-bottom:5px;letter-spacing:-.02em}
+
+.btn{
+  border:0;border-radius:14px;padding:13px 18px;font-weight:700;font-size:14.5px;letter-spacing:-.02em;
+  background:linear-gradient(180deg,#3D8CFF 0%,#3182F6 100%);color:#fff;
+  box-shadow:0 8px 20px -12px rgba(49,130,246,.95),inset 0 1px 0 rgba(255,255,255,.20);
+  transition:transform .15s ease,box-shadow .18s ease,background .18s ease,color .18s ease,border-color .18s ease;
+  display:inline-flex;align-items:center;justify-content:center;gap:6px;min-height:48px;
+}
+.btn:hover{background:linear-gradient(180deg,#3585F8,#2A74E0);box-shadow:0 10px 24px -12px rgba(49,130,246,.95),inset 0 1px 0 rgba(255,255,255,.20)}
+.btn:active{transform:translateY(1px)}
+.btn.ghost{background:#fff;color:var(--accent-2);border:1px solid var(--accent-line);box-shadow:var(--sh1)}
+.btn.ghost:hover{background:#F5FAFF;border-color:rgba(49,130,246,.32)}
+.btn.line{background:#fff;color:var(--ink2);border:1px solid var(--line);box-shadow:var(--sh1);font-weight:600}
+.btn.line:hover{background:#FAFAFB;color:var(--ink);border-color:rgba(17,24,39,.13)}
+.btn.sm{padding:10px 14px;font-size:13px;border-radius:12px;min-height:42px}
+.btn.block{width:100%}
+.btn.tint{background:var(--accent-bg);color:var(--accent-2);border:1px solid var(--accent-line);box-shadow:none;font-weight:700}
+.btn.tint:hover{background:#DCEBFF;border-color:rgba(49,130,246,.30)}
+
+/* ---------- bottom nav ---------- */
+.navbar{
+  position:fixed;left:0;right:0;bottom:0;z-index:40;
+  display:flex;gap:8px;padding:12px 16px calc(12px + env(safe-area-inset-bottom));
+  background:rgba(255,255,255,.86);
+  -webkit-backdrop-filter:saturate(180%) blur(18px);
+  backdrop-filter:saturate(180%) blur(18px);
+  border-top:1px solid var(--line);
+}
+.navbar .inner{display:flex;gap:8px;width:100%;max-width:1080px;margin:0 auto}
+.navbar .btn{flex:1}
+.navbar .btn.primary{flex:1.7}
+
+/* ---------- members ---------- */
+.members{display:grid;gap:12px}
+.member{border:1px solid var(--line);border-radius:18px;background:#fff;overflow:hidden;transition:box-shadow .25s ease,border-color .25s ease;box-shadow:var(--sh1)}
+.member[data-state="done"]{box-shadow:var(--sh2)}
+.member .mh{display:flex;align-items:center;gap:10px;padding:13px 14px;border-bottom:1px solid var(--line2)}
+.member .av{
+  width:34px;height:34px;flex:0 0 34px;border-radius:11px;display:grid;place-items:center;
+  font-size:14px;color:#fff;font-weight:800;
+}
+.member .mn{font-size:13.5px;font-weight:700;line-height:1.35;letter-spacing:-.02em}
+.member .mr{font-size:11px;color:var(--ink3);line-height:1.4;margin-top:1px}
+.member .st{margin-left:auto;font-size:11px;font-weight:700;border-radius:999px;padding:4px 10px;white-space:nowrap;letter-spacing:-.01em}
+.st.pending{background:#F2F4F6;color:var(--ink3)}
+.st.done{background:var(--green-bg);color:var(--green)}
+.st.warn{background:var(--amber-bg);color:var(--amber)}
+.st.stop{background:var(--red-bg);color:var(--red)}
+.member .mb{padding:14px;font-size:13px;color:var(--ink2);line-height:1.7}
+.member[data-state="pending"] .mb{display:none}
+.member.pending .mb .dotpulse{display:inline-block}
+.member .mb ul{list-style:none;margin:0;padding:0;display:grid;gap:11px}
+.member .mb li{margin:0}
+.dotpulse{display:none;width:7px;height:7px;border-radius:50%;background:var(--ink3);margin-right:5px;animation:pulse 1s infinite}
+@keyframes pulse{0%,100%{opacity:.25}50%{opacity:1}}
+.m1 .av{background:var(--accent-bg);color:var(--accent-2)}
+.m2 .av{background:var(--green-bg);color:var(--green)}
+.m3 .av{background:var(--amber-bg);color:var(--amber)}
+.m4 .av{background:var(--violet-bg);color:var(--violet)}
+
+/* ---------- table ---------- */
+.tablewrap{overflow-x:auto;-webkit-overflow-scrolling:touch;border-radius:0}
+table{border-collapse:collapse;width:100%;font-size:12.8px;background:#fff;letter-spacing:-.01em}
+table.cmp{min-width:680px}
+table th,table td{padding:12px;border-bottom:1px solid var(--line2);vertical-align:top;text-align:left}
+table tbody tr:last-child th,table tbody tr:last-child td{border-bottom:0}
+table thead th{
+  background:#FAFBFC;font-size:11.5px;color:var(--ink3);font-weight:800;white-space:nowrap;
+  border-bottom:1px solid var(--line);letter-spacing:-.01em;
+}
+table.cmp tbody th{
+  font-weight:700;font-size:12.3px;color:var(--ink);background:#FCFCFD;width:158px;min-width:138px;
+  position:sticky;left:0;z-index:2;box-shadow:1px 0 0 var(--line2);
+}
+table.cmp thead th:first-child{position:sticky;left:0;z-index:3;background:#F5F7F9}
+table.cmp td{min-width:152px;font-variant-numeric:tabular-nums}
+.pill{display:inline-block;font-size:11px;font-weight:700;border-radius:999px;padding:2px 8px;white-space:nowrap;margin-bottom:3px;letter-spacing:-.01em}
+.pill.red{background:var(--red-bg);color:var(--red)}
+.pill.green{background:var(--green-bg);color:var(--green)}
+.pill.amber{background:var(--amber-bg);color:var(--amber)}
+.pill.gray{background:#F2F4F6;color:var(--ink2)}
+.tbl-note{font-size:11px;color:var(--ink3);padding:10px 14px 4px;text-align:right}
+
+/* calc table */
+table.calc{min-width:540px}
+table.calc th{font-size:11.5px;color:var(--ink2);background:#FAFBFC;white-space:nowrap}
+table.calc td{font-size:12.8px}
+table.calc td.mono{font-variant-numeric:tabular-nums;white-space:nowrap;color:var(--ink2)}
+table.calc tr:last-child td, table.calc tr:last-child th{border-bottom:0}
+
+/* calc rows */
+.calcrow{border:1px solid var(--line);border-radius:16px;padding:14px 16px;margin-bottom:9px;background:#FCFCFD;transition:background .18s,border-color .18s}
+.calcrow:hover{background:#fff;border-color:rgba(17,24,39,.11)}
+.calcrow:last-child{margin-bottom:0}
+.cr-top{display:flex;justify-content:space-between;gap:10px;align-items:baseline}
+.cr-top b{font-size:13.2px}
+.cr-rel{color:var(--red);font-weight:700;font-size:12.5px;white-space:nowrap;font-variant-numeric:tabular-nums}
+.cr-mid{font-size:12px;color:var(--ink2);margin-top:4px;line-height:1.6}
+.cr-bot{font-size:11.5px;color:var(--ink3);margin-top:3px;font-variant-numeric:tabular-nums}
+
+/* ---------- verdict ---------- */
+.verdict{
+  border:1px solid var(--line);border-radius:24px;padding:26px 24px;margin-bottom:16px;position:relative;overflow:hidden;
+  background:#fff;color:var(--ink);box-shadow:var(--sh3);
+}
+.verdict::before{
+  content:"";position:absolute;right:-140px;top:-190px;width:440px;height:440px;border-radius:50%;
+  background:radial-gradient(closest-side,rgba(49,130,246,.10),rgba(49,130,246,0));pointer-events:none;
+}
+.verdict.v-available{background:linear-gradient(165deg,#F2FCF8 0%,#FFFFFF 62%);border-color:var(--green-line)}
+.verdict.v-available::before{background:radial-gradient(closest-side,rgba(10,123,82,.12),rgba(10,123,82,0))}
+.verdict.v-unavailable{background:linear-gradient(165deg,#FEF6F7 0%,#FFFFFF 62%);border-color:var(--red-line)}
+.verdict.v-unavailable::before{background:radial-gradient(closest-side,rgba(209,44,56,.11),rgba(209,44,56,0))}
+.verdict.v-check{background:linear-gradient(165deg,#FFFAF3 0%,#FFFFFF 62%);border-color:var(--amber-line)}
+.verdict.v-check::before{background:radial-gradient(closest-side,rgba(180,83,9,.11),rgba(180,83,9,0))}
+.verdict .vk{font-size:12px;color:var(--ink3);font-weight:700;letter-spacing:-.005em;position:relative}
+.verdict .vv{font-size:29px;font-weight:800;margin:8px 0 6px;letter-spacing:-.035em;line-height:1.38;position:relative;word-break:keep-all}
+.verdict.v-available .vv{color:var(--green)}
+.verdict.v-unavailable .vv{color:var(--red)}
+.verdict.v-check .vv{color:var(--amber)}
+.verdict .vd{font-size:14px;color:var(--ink2);line-height:1.65;position:relative}
+.verdict .vfrom{
+  margin-top:16px;background:rgba(255,255,255,.78);border:1px solid var(--line);
+  border-radius:16px;padding:13px 16px;font-size:13.5px;color:var(--ink2);position:relative;
+  font-variant-numeric:tabular-nums;line-height:1.7;
+}
+.verdict .vfrom b{font-size:17px;display:block;margin-top:2px;color:var(--ink);letter-spacing:-.025em}
+
+/* notice */
+.notice{
+  white-space:pre-wrap;word-break:break-word;background:#FAFBFC;border:1px solid var(--line);
+  border-radius:16px;padding:18px;font-size:13px;line-height:1.9;color:var(--ink2);
+  font-family:inherit;letter-spacing:-.005em;
+}
+.btnrow{display:flex;gap:9px;margin-top:14px;flex-wrap:wrap}
+.btnrow .btn{flex:1;min-width:120px}
+
+/* chips */
+.chips{display:flex;flex-wrap:wrap;gap:7px}
+.chip{
+  display:inline-flex;align-items:center;gap:5px;font-size:11.5px;padding:6px 11px;border-radius:999px;
+  background:#fff;border:1px solid var(--line);color:var(--ink2);text-decoration:none;font-weight:600;
+  transition:border-color .18s,background .18s,color .18s;
+}
+a.chip:hover{border-color:var(--accent-line);background:#F7FBFF;color:var(--accent-2)}
+.chip.a{color:var(--red);background:var(--red-bg);border-color:var(--red-line)}
+.chip.b{color:var(--amber);background:var(--amber-bg);border-color:var(--amber-line)}
+.chip.c{color:var(--green);background:var(--green-bg);border-color:var(--green-line)}
+
+/* process list */
+.proc{display:grid;gap:12px}
+.pcard{border:1px solid var(--line);border-radius:18px;padding:16px 18px;background:#fff;box-shadow:var(--sh1);transition:box-shadow .2s,transform .2s}
+.pcard:hover{box-shadow:var(--sh2);transform:translateY(-1px)}
+.pcard .ph{display:flex;align-items:center;gap:9px;margin-bottom:9px}
+.pcard .pn{width:24px;height:24px;border-radius:8px;display:grid;place-items:center;font-size:12px;font-weight:800}
+.pcard h3{font-size:13.8px;letter-spacing:-.025em}
+.pcard ul{margin:0;padding-left:18px;font-size:12.8px;color:var(--ink2);line-height:1.75}
+.pcard li{margin:5px 0}
+.pcard li::marker{color:var(--ink4)}
+.pcard.p1 .pn{background:var(--accent-bg);color:var(--accent-2)}
+.pcard.p2 .pn{background:var(--green-bg);color:var(--green)}
+.pcard.p3 .pn{background:var(--amber-bg);color:var(--amber)}
+.pcard.p4 .pn{background:var(--violet-bg);color:var(--violet)}
+
+.traps{display:grid;gap:9px}
+.trap{display:flex;gap:10px;padding:13px 15px;background:#FFFCF7;border:1px solid rgba(180,83,9,.14);border-radius:16px;font-size:12.8px;color:var(--ink2);line-height:1.7}
+.trap b{color:var(--amber)}
+.trap .x{flex:0 0 auto;font-size:12px;color:var(--amber);font-weight:800}
+
+.sec-title{font-size:13px;font-weight:800;color:var(--ink3);margin:26px 4px 10px;letter-spacing:.01em}
+.sec-title:first-child{margin-top:6px}
+.note{font-size:11.5px;color:var(--ink3);line-height:1.7;letter-spacing:-.005em}
+.foot{padding:32px 18px 36px;text-align:center;font-size:11px;color:var(--ink3);line-height:1.8}
+
+@media (max-width:520px){
+  .top{padding:20px 16px 16px}
+  .brand{gap:11px}
+  .brand h1{font-size:17px;line-height:1.35}
+  .brand p{font-size:11.5px;margin-top:3px}
+  .seal{width:42px;height:42px;flex:0 0 42px;border-radius:13px;font-size:19px}
+  .top-meta{margin-top:12px;font-size:10.5px;gap:5px}
+  .top-meta .tagline{padding:3px 9px}
+  .top-meta span:not(.tagline){display:none}
+  .tabtrack{padding:3px}
+  .tab{font-size:13px;padding:9px 8px}
+  .member .mn{font-size:13px}
+  .member .mr{font-size:10.5px}
+  .member .mh > div{min-width:0;flex:1}
+  .grid2{grid-template-columns:1fr}
+  .card-b{padding:17px}
+  .card-h{padding:17px 17px 14px}
+  .verdict{padding:22px 18px;border-radius:22px}
+  .verdict .vv{font-size:24px}
+  main{padding:16px 12px 0}
+  table.cmp tbody th{width:120px;min-width:106px}
+  .stepchip{font-size:10.8px;padding:8px 5px;gap:4px}
+  .stepchip b{width:17px;height:17px;font-size:10px}
+  .navbar{padding:10px 12px calc(10px + env(safe-area-inset-bottom))}
+}
+
+/* ---------- 검증 데스크 (사유 입력) ---------- */
+.opts4{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}
+.opts4 .opt{
+  border:1px solid var(--line);background:#FCFCFD;border-radius:16px;padding:12px 6px;text-align:center;
+  transition:border-color .18s,background .18s,box-shadow .18s,transform .18s;color:var(--ink);
+}
+.opts4 .opt:hover{border-color:var(--accent-line);background:#fff;box-shadow:var(--sh2);transform:translateY(-1px)}
+.opts4 .opt .ic{font-size:20px;display:block;line-height:1.3}
+.opts4 .opt .nm{display:block;font-weight:700;font-size:12.5px;margin-top:3px;color:var(--ink2);letter-spacing:-.02em}
+.opts4 .opt.is-on{border-color:var(--accent);background:linear-gradient(180deg,#F7FBFF,#EAF3FF);box-shadow:0 8px 20px -14px rgba(49,130,246,.85)}
+.opts4 .opt.is-on .nm{color:var(--accent-2)}
+#deskResult{scroll-margin-top:74px}
+.desk-hl{scroll-margin-top:74px}
+#reasonInput{
+  width:100%;min-height:108px;border:1px solid var(--line);border-radius:18px;padding:16px 17px;
+  font-size:15.5px;line-height:1.75;background:#FBFBFC;outline:none;resize:vertical;
+  transition:border-color .18s,box-shadow .18s,background .18s;letter-spacing:-.01em;
+}
+#reasonInput::placeholder{color:var(--ink4)}
+#reasonInput:focus{border-color:var(--accent);background:#fff;box-shadow:0 0 0 4px rgba(49,130,246,.10)}
+.arow{display:flex;gap:9px;margin-top:12px}
+.arow .btn{flex:1}
+.arow .btn.primary{flex:1.6}
+.ex{display:flex;flex-wrap:wrap;gap:7px;margin-top:12px}
+.ex button{
+  font-size:11.5px;padding:7px 12px;border-radius:999px;background:#fff;border:1px solid var(--line);
+  color:var(--ink2);line-height:1.45;text-align:left;transition:border-color .18s,background .18s,color .18s,box-shadow .18s;
+}
+.ex button:hover{border-color:var(--accent-line);background:#F7FBFF;color:var(--accent-2);box-shadow:var(--sh1)}
+.ex button:active{background:#EFF6FF;border-color:rgba(49,130,246,.32)}
+#parsePreview{margin-top:14px}
+.pv{border-top:1px dashed var(--line);padding-top:12px;display:flex;gap:7px;flex-wrap:wrap;align-items:center;font-size:12px;color:var(--ink2)}
+.pv .k{font-weight:700;color:var(--ink3);font-size:11.5px;letter-spacing:.02em}
+.desk-hl{
+  border:1px solid var(--line);border-radius:24px;background:#fff;padding:22px 22px 20px;margin-bottom:16px;
+  box-shadow:var(--sh3);position:relative;overflow:hidden;
+}
+.desk-hl::before{content:"";position:absolute;inset:0 0 auto 0;height:3px;background:var(--ink4)}
+.desk-hl.ok::before{background:linear-gradient(90deg,#0A7B52,#46C295)}
+.desk-hl.out::before{background:linear-gradient(90deg,#D12C38,#F08A92)}
+.desk-hl.chk::before{background:linear-gradient(90deg,#B45309,#F2B45E)}
+.desk-hl.ok{border-color:var(--green-line);background:linear-gradient(180deg,#F4FCF9 0%,#FFFFFF 58%)}
+.desk-hl.out{border-color:var(--red-line);background:linear-gradient(180deg,#FEF7F8 0%,#FFFFFF 58%)}
+.desk-hl.chk{border-color:var(--amber-line);background:linear-gradient(180deg,#FFFAF3 0%,#FFFFFF 58%)}
+.desk-hl .hrow{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin-bottom:11px}
+.desk-hl .kicker{font-size:11.5px;color:var(--ink3);font-weight:600;letter-spacing:-.005em}
+.desk-hl .hmain{font-size:23px;font-weight:800;letter-spacing:-.035em;line-height:1.42;word-break:keep-all}
+.desk-hl.ok .hmain{color:var(--green)}
+.desk-hl.out .hmain{color:var(--red)}
+.desk-hl.chk .hmain{color:var(--amber)}
+.desk-hl .hsub{font-size:13px;color:var(--ink2);margin-top:8px;line-height:1.65}
+.desk-hl .hfrom{
+  margin-top:14px;background:#fff;border:1px solid var(--line);border-radius:14px;padding:12px 14px;
+  font-size:13px;font-weight:700;font-variant-numeric:tabular-nums;color:var(--ink2);box-shadow:var(--sh1);
+}
+.desk-hl .hfrom b{font-size:15.5px;color:var(--accent-2);letter-spacing:-.02em}
+.badge{
+  display:inline-flex;align-items:center;gap:4px;border-radius:999px;padding:4px 11px;
+  font-size:11.5px;font-weight:800;letter-spacing:-.01em;line-height:1.5;
+}
+.badge.ok{background:var(--green-bg);color:var(--green)}
+.badge.out{background:var(--red-bg);color:var(--red)}
+.badge.chk{background:var(--amber-bg);color:var(--amber)}
+.badge.sm{font-size:10.5px;padding:3px 9px}
+.teamh{font-size:13px;font-weight:800;color:var(--ink3);margin:4px 4px 10px;letter-spacing:.01em}
+.facts{list-style:none;margin:0;padding:0;display:grid;gap:7px}
+.facts li{display:flex;gap:9px;align-items:baseline;font-size:12.8px;border-bottom:1px dashed var(--line2);padding-bottom:7px;line-height:1.6}
+.facts li:last-child{border-bottom:0;padding-bottom:0}
+.facts li > span{flex:0 0 88px;color:var(--ink3);font-size:11.5px;font-weight:600}
+.facts li > b{font-weight:700;color:var(--ink);word-break:break-all;font-variant-numeric:tabular-nums}
+.facts li.miss > b{color:var(--amber)}
+.fill{border:1px solid rgba(180,83,9,.16);background:#FFFCF7;border-radius:16px;padding:14px 16px;margin-bottom:10px}
+.fill:last-child{margin-bottom:0}
+.fill > b{font-size:13.2px;letter-spacing:-.02em}
+.fill .note{margin:5px 0 10px;line-height:1.6}
+.fill .th{color:var(--amber);font-weight:700}
+.frow{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.frow input[type=date],.frow select{flex:1;min-width:150px;background:#fff}
+.cmp3{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
+.cmp3 .c{
+  border:1px solid var(--line);border-radius:18px;padding:15px 14px;background:#fff;
+  display:flex;flex-direction:column;gap:8px;box-shadow:var(--sh1);transition:box-shadow .18s,transform .18s,border-color .18s;
+}
+.cmp3 .c:hover{box-shadow:var(--sh2);transform:translateY(-1px);border-color:rgba(17,24,39,.11)}
+.cmp3 .c .nm{font-size:13.2px;font-weight:800;display:flex;align-items:center;gap:6px;letter-spacing:-.025em}
+.cmp3 .c .dt{font-size:11.8px;color:var(--ink2);line-height:1.6;font-variant-numeric:tabular-nums}
+.cmp3 .c .btn{margin-top:auto}
+.cmpstrip{display:flex;gap:7px;flex-wrap:wrap;align-items:center}
+details.acc{border:1px solid var(--line);border-radius:20px;background:#fff;margin-bottom:16px;overflow:hidden;box-shadow:var(--sh2)}
+details.acc > summary{
+  padding:16px 20px;font-size:13px;font-weight:700;color:var(--ink2);cursor:pointer;list-style:none;
+  letter-spacing:-.015em;transition:background .18s,color .18s;display:flex;align-items:center;gap:8px;
+}
+details.acc > summary:hover{background:#FCFCFD;color:var(--ink)}
+details.acc > summary::-webkit-details-marker{display:none}
+details.acc > summary::before{content:'\25B8';color:var(--ink3);font-size:10px;transition:transform .2s}
+details.acc[open] > summary::before{content:'\25BE'}
+details.acc[open] > summary{border-bottom:1px solid var(--line2);background:#FCFCFD}
+#detailPanel{padding:18px 20px 20px}
+@media (max-width:560px){
+  .cmp3{grid-template-columns:1fr}
+  .opts4 .opt{padding:10px 4px}
+  .opts4 .opt .nm{font-size:11.5px}
+  .desk-hl{padding:18px 17px 17px;border-radius:20px}
+  .desk-hl .hmain{font-size:19.5px}
+  details.acc > summary{padding:14px 16px}
+  #detailPanel{padding:15px 15px 17px}
+}
+
+/* ---------- print ---------- */
+@media print{
+  @page{size:A4;margin:14mm}
+  body{background:#fff;padding:0;font-size:13px;line-height:1.62;letter-spacing:0;-webkit-print-color-adjust:exact;print-color-adjust:exact}
+  .card-b{padding:14px 16px}
+  .card-h{padding:13px 16px 11px}
+  .card-h h2{font-size:14.5px}
+  .notice{font-size:11.5px;line-height:1.72;padding:14px 16px}
+  .verdict{padding:18px 20px}
+  .verdict .vv{font-size:24px}
+  .desk-hl{padding:16px 18px}
+  .desk-hl .hmain{font-size:19px}
+  .btnrow,.note.no-print{display:none !important}
+  .tabs,.navbar,.stepper,.no-print,.arow,.ex,#parsePreview,details.acc,.top::before,.top::after{display:none !important}
+  .app{max-width:none}
+  main{padding:0}
+  .top{background:#fff;padding:0 0 12px;border-bottom:1px solid #111}
+  .brand h1{font-size:16pt}
+  .brand p,.top-meta{color:#333}
+  .top-meta .tagline{background:none;box-shadow:none;border-color:#bbb}
+  .card,.desk-hl,.verdict,.member,.cmp3 .c{box-shadow:none;border:1px solid #C9CFD6}
+  .desk-hl,.verdict{break-inside:avoid;page-break-inside:avoid}
+  .card{break-inside:auto;page-break-inside:auto;margin-bottom:7mm}
+  .card-h{break-after:avoid;page-break-after:avoid}
+  .doc,.calcrow,.member,.cmp3 .c,.fill,.case,.trap,.pcard{break-inside:avoid;page-break-inside:avoid}
+  .verdict{-webkit-print-color-adjust:exact;print-color-adjust:exact}
+  .notice{max-height:none;overflow:visible}
+}
+
+@media (prefers-reduced-motion:reduce){
+  *{animation-duration:.001ms !important;transition-duration:.001ms !important;scroll-behavior:auto !important}
+}
+</style>
+</head>
+<body>
+<div class="app">
+
+  <header class="top">
+    <div class="brand">
+      <div class="seal">⚖️</div>
+      <div>
+        <h1>자격시험 결격사유 검증 데스크</h1>
+        <p>버스 · 택시 · 화물 운전자격시험 — 4인 협업 판정</p>
+      </div>
+    </div>
+    <div class="top-meta">
+      <span class="tagline">여객자동차 운수사업법 제24조</span>
+      <span class="tagline">화물자동차 운수사업법 제9조</span>
+      <span>법령 확인 2026-12-01</span>
+    </div>
+  </header>
+
+  <nav class="tabs" role="tablist">
+    <div class="tabtrack">
+      <button class="tab is-on" data-view="wizard" role="tab" aria-selected="true">실무 검증기</button>
+      <button class="tab" data-view="ref" role="tab" aria-selected="false">법령 비교표 · 프로세스</button>
+    </div>
+  </nav>
+
+  <main>
+    <!-- ============ 검증기 ============ -->
+    <section id="view-wizard" class="view">
+      <div class="stepper" id="stepper"></div>
+      <div id="stepBody"></div>
+    </section>
+
+    <!-- ============ 참고자료 ============ -->
+    <section id="view-ref" class="view" hidden>
+
+      <div class="sec-title">업종별 결격사유 비교 (2026-12-01 기준)</div>
+      <div class="card">
+        <div class="card-h"><h2>버스 ↔ 택시 ↔ 화물</h2><span class="who">표를 좌우로 넘겨 보세요</span></div>
+        <div class="tablewrap">
+          <table class="cmp">
+            <thead>
+              <tr><th>결격사유</th><th>🚌 버스</th><th>🚕 택시 (일반·개인)</th><th>🚚 화물</th></tr>
+            </thead>
+            <tbody>
+              <tr>
+                <th>적용 조문</th>
+                <td>여객법 <b>제24조 제3항</b></td>
+                <td>여객법 <b>제24조 제3항</b> + <b>제4항</b>·시행령 제16조</td>
+                <td>화물법 <b>제9조</b></td>
+              </tr>
+              <tr>
+                <th>특강법·특가법·마약·상습범<br><span class="note">금고 이상 실형</span></th>
+                <td><span class="pill red">2년</span><br>집행종료·면제일부터</td>
+                <td><span class="pill red">20년</span><br>제3항 2년 + 제4항 가중(시행령 20년)</td>
+                <td><span class="pill green">결격 아님</span><br>택배 운전업무만 20년 제한</td>
+              </tr>
+              <tr>
+                <th>위 죄<br><span class="note">금고 이상 집행유예</span></th>
+                <td><span class="pill red">유예기간 중</span></td>
+                <td><span class="pill red">유예기간 중</span></td>
+                <td><span class="pill green">결격 아님</span></td>
+              </tr>
+              <tr>
+                <th>성폭력·아청법<br><span class="note">금고 이상</span></th>
+                <td><span class="pill green">결격 아님</span><br>특강법 해당 시에만 2년</td>
+                <td><span class="pill red">20년</span><br>제4항 제1호 나목·다목</td>
+                <td><span class="pill green">결격 아님</span><br>택배 20년 + 아청법 제56조</td>
+              </tr>
+              <tr>
+                <th>음주·약물운전<br><span class="note">면허 취소</span></th>
+                <td><span class="pill red">5년</span><br>면허취소일</td>
+                <td><span class="pill red">5년</span><br>면허취소일</td>
+                <td><span class="pill red">5년</span><br>취소일·형 확정일 중 늦은 날</td>
+              </tr>
+              <tr>
+                <th>무면허·정지 중 운전</th>
+                <td><span class="pill red">5년</span><br>형 확정일</td>
+                <td><span class="pill red">5년</span><br>형 확정일</td>
+                <td><span class="pill red">5년</span><br>형 확정일</td>
+              </tr>
+              <tr>
+                <th>대형 사고로 취소<br><span class="note">3명 이상 사망 등</span></th>
+                <td><span class="pill red">5년</span></td>
+                <td><span class="pill red">5년</span></td>
+                <td><span class="pill red">5년</span></td>
+              </tr>
+              <tr>
+                <th>음주운전<br><span class="note">면허 정지</span></th>
+                <td><span class="pill red">3년</span></td>
+                <td><span class="pill red">3년</span></td>
+                <td><span class="pill green">결격 아님</span><br>정지 결격 규정 없음</td>
+              </tr>
+              <tr>
+                <th>난폭운전·공동위험행위로 취소</th>
+                <td><span class="pill red">3년</span></td>
+                <td><span class="pill red">3년</span></td>
+                <td><span class="pill red">3년</span></td>
+              </tr>
+              <tr>
+                <th>보복운전(특수상해 등)으로 정지</th>
+                <td><span class="pill green">결격 아님</span></td>
+                <td><span class="pill green">결격 아님</span></td>
+                <td><span class="pill green">결격 아님</span></td>
+              </tr>
+              <tr>
+                <th>사고 후 미조치(뺑소니)로 취소</th>
+                <td><span class="pill green">결격 아님</span></td>
+                <td><span class="pill green">결격 아님</span></td>
+                <td><span class="pill green">결격 아님</span></td>
+              </tr>
+              <tr>
+                <th>운전자격 취소 후</th>
+                <td><span class="pill red">1년</span><br>시행규칙 제53조 제2항</td>
+                <td><span class="pill red">1년</span><br>시행규칙 제53조 제2항</td>
+                <td><span class="pill red">2년</span><br>법 제9조 제2호</td>
+              </tr>
+              <tr>
+                <th>벌금형 단독</th>
+                <td><span class="pill green">결격 아님</span></td>
+                <td><span class="pill green">결격 아님</span></td>
+                <td><span class="pill green">결격 아님</span></td>
+              </tr>
+              <tr>
+                <th>면허 정지·취소 중 응시</th>
+                <td><span class="pill amber">불가</span></td>
+                <td><span class="pill amber">불가</span></td>
+                <td><span class="pill amber">불가</span></td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+        <p class="tbl-note">※ 결격기간은 시험일(접수일 아님)을 기준으로 계산합니다.</p>
+      </div>
+
+      <div class="sec-title">기산일 4종 — 여기서 판정이 갈립니다</div>
+      <div class="card">
+        <div class="tablewrap">
+          <table class="calc">
+            <thead><tr><th>기산일</th><th>적용 사유</th><th>계산</th></tr></thead>
+            <tbody>
+              <tr><td><b>면허취소일</b></td><td>음주·약물 취소, 대형사고 취소, 난폭·공동위험 취소</td><td class="mono">취소일 + 5년 / 3년</td></tr>
+              <tr><td><b>형 확정일</b></td><td>무면허·정지 중 운전(벌금 이상), 화물의 음주취소(형 확정일이 늦을 때)</td><td class="mono">확정일 + 5년</td></tr>
+              <tr><td><b>실형 집행종료·면제일</b></td><td>특강법·특가법·마약·상습범 실형</td><td class="mono">종료일 + 2년 / 택시 최대 20년</td></tr>
+              <tr><td><b>집행유예 만료일</b></td><td>특강법 등 집행유예</td><td class="mono">만료일까지 결격 → 만료 시 해제</td></tr>
+              <tr><td><b>자격취소일</b></td><td>버스·택시 자격취소 / 화물 자격취소</td><td class="mono">취소일 + 1년 / 2년</td></tr>
+              <tr><td><b>정지처분일</b></td><td>음주운전으로 인한 면허 정지</td><td class="mono">처분일 + 3년</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+
+      <div class="sec-title">4인 팀 프로세스 체크리스트</div>
+      <div class="proc">
+        <div class="pcard p1">
+          <div class="ph"><span class="pn">1</span><h3>① 접수요원 — 입력 파싱·사실관계</h3></div>
+          <ul>
+            <li>응시 업종 확정 — 버스 / 일반·개인택시 / 화물</li>
+            <li>현재 운전면허 유효 여부 — 정지·취소 중이면 즉시 부적격</li>
+            <li>시험 예정일 확정(결격기간은 시험일 기준)</li>
+            <li>서류: 운전면허증 · 운전경력증명서 · 운전적성 정밀검사(3년 유효)</li>
+            <li>형사 전력이 있으면 판결문, 실형이면 출소증명원·형집행종료확인서</li>
+          </ul>
+        </div>
+        <div class="pcard p2">
+          <div class="ph"><span class="pn">2</span><h3>② 법령판정관 — 조문·기산일 대조</h3></div>
+          <ul>
+            <li>업종별 적용 법조 분리 — 여객법 제24조 제3항 / 택시는 제4항·시행령 제16조 추가 / 화물법 제9조</li>
+            <li>판결문 「법령의 적용」에서 적용 법조 확인(죄명만으로 판단 금지)</li>
+            <li>기산일 4종 구분 — 형 확정일 ≠ 면허취소일 ≠ 집행종료일 ≠ 유예만료일</li>
+            <li>운전경력증명서로 실제 면허취소일·정지 이력 대조</li>
+          </ul>
+        </div>
+        <div class="pcard p3">
+          <div class="ph"><span class="pn">3</span><h3>③ 예외검증관 — 정지/취소·특강법·업종 차이</h3></div>
+          <ul>
+            <li>특정강력범죄법 제2조 해당 여부(흉기·2인 합동, 상해·치상, 성범죄 2회 이상 실형 재범)</li>
+            <li>특가법 제5조의9(보복범죄)·마약류·음주·무면허 병합 여부</li>
+            <li>택시 가중(최대 20년) 적용 대상인지 — 일반·개인택시만</li>
+            <li>업종 간 차이 확인 — 아청법·성폭력은 택시만, 화물은 택배만 제한</li>
+            <li>여러 건이면 가장 늦게 끝나는 결격기간 채택</li>
+          </ul>
+        </div>
+        <div class="pcard p4">
+          <div class="ph"><span class="pn">4</span><h3>④ 안내문작성관 — 판정·안내문</h3></div>
+          <ul>
+            <li>시험응시 가능 / 시험응시 결격(해제 가능일) / 확인 필요로 판정</li>
+            <li>근거 조문을 국가법령정보센터 링크와 함께 제시</li>
+            <li>응시자에게 전달할 안내 문구 작성 — 가능 시점·준비 서류 포함</li>
+            <li>접수 시 재확인 사항(운전경력·범죄경력 조회) 명시</li>
+          </ul>
+        </div>
+      </div>
+
+      <div class="sec-title">자주 틀리는 5가지</div>
+      <div class="traps">
+        <div class="trap"><span class="x">✗</span><div><b>음주취소 5년을 형 확정일로 계산</b> — 여객법 제24조 제3항 제3호 가목은 면허취소일 기준입니다. 형량·벌금액과 무관합니다.</div></div>
+        <div class="trap"><span class="x">✗</span><div><b>버스에 택시 20년 규정 적용</b> — 제24조 제4항은 일반·개인택시에만 적용됩니다(시행령 제16조 제1항).</div></div>
+        <div class="trap"><span class="x">✗</span><div><b>화물에 음주 정지 3년 적용</b> — 화물법 제9조에는 정지처분 결격 규정이 없습니다. 제9조 제4호는 난폭·공동위험 <u>취소</u>만입니다.</div></div>
+        <div class="trap"><span class="x">✗</span><div><b>아청법 단순 강간을 특강법으로 오인</b> — 아청법 제7조 제1항 단독은 특강법 제2조 제1항에 열거되지 않아 버스·화물 결격이 아닙니다(택시는 20년).</div></div>
+        <div class="trap"><span class="x">✗</span><div><b>집행유예 만료 후에도 결격으로 오인</b> — 유예기간이 끝나면 형 선고의 효력이 상실되어(형법 제65조) 해제됩니다.</div></div>
+      </div>
+
+      <div class="sec-title">근거 조문 바로가기</div>
+      <div class="card">
+        <div class="card-b">
+          <div class="chips" id="linkChips"></div>
+          <p class="note" style="margin-top:10px">국가법령정보센터(law.go.kr) 원문으로 연결됩니다. 법령은 개정될 수 있으므로 판정 시점의 시행본을 확인하세요.</p>
+        </div>
+      </div>
+
+      <p class="foot">본 도구는 실무 판정을 돕는 참고 자료입니다. 최종 판정은 접수 기관의 확인과 판결문·운전경력증명서 원본에 따릅니다.</p>
+    </section>
+  </main>
+</div>
+
+<div class="navbar" id="navbar"><div class="inner" id="navbarInner"></div></div>
+
+<script>
+/* =====================================================================
+   TS 결격사유 검증 로직 (순수 함수 / DOM 의존 없음)
+   버스 · 택시 · 화물 운전자격시험 — 여객법 제24조 / 화물법 제9조
+   ===================================================================== */
+(function (root) {
+  'use strict';
+
+  var VERSION = '1.0.0';
+  var LAW_CHECKED = '2026-12-01';
+
+  /* ------------------------------------------------------------------
+     1. 날짜 유틸
+     ------------------------------------------------------------------ */
+  function parseISO(s) {
+    if (!s) return null;
+    var m = /^(\d{4})-(\d{1,2})-(\d{1,2})$/.exec(String(s).trim());
+    if (!m) return null;
+    var y = +m[1], mo = +m[2], d = +m[3];
+    var t = new Date(y, mo - 1, d);
+    if (t.getFullYear() !== y || t.getMonth() !== mo - 1 || t.getDate() !== d) return null;
+    return t;
+  }
+  function iso(t) {
+    if (!t) return '';
+    var y = t.getFullYear();
+    var m = ('0' + (t.getMonth() + 1)).slice(-2);
+    var d = ('0' + t.getDate()).slice(-2);
+    return y + '-' + m + '-' + d;
+  }
+  function addYears(t, n) {
+    var y = t.getFullYear() + n, m = t.getMonth(), d = t.getDate();
+    var last = new Date(y, m + 1, 0).getDate();
+    if (d > last) d = last;
+    return new Date(y, m, d);
+  }
+  function addDays(t, n) {
+    var c = new Date(t.getTime());
+    c.setDate(c.getDate() + n);
+    return c;
+  }
+  function todayISO() { return iso(new Date()); }
+  function krDate(s) {
+    var t = parseISO(s);
+    if (!t) return '—';
+    return t.getFullYear() + '년 ' + (t.getMonth() + 1) + '월 ' + t.getDate() + '일';
+  }
+
+  /* ------------------------------------------------------------------
+     2. 기본 자료
+     ------------------------------------------------------------------ */
+  var INDUSTRY = {
+    bus:   { key: 'bus',   label: '버스', sub: '노선 · 전세 · 특수여객', icon: '🚌', family: 'passenger' },
+    taxi:  { key: 'taxi',  label: '택시', sub: '일반 · 개인택시',       icon: '🚕', family: 'passenger' },
+    truck: { key: 'truck', label: '화물', sub: '화물운송 종사자격',     icon: '🚚', family: 'truck' }
+  };
+
+  var LINKS = [
+    { name: '여객자동차 운수사업법 제24조', url: 'https://www.law.go.kr/법령/여객자동차운수사업법/제24조' },
+    { name: '여객자동차 운수사업법 시행령 제16조', url: 'https://www.law.go.kr/법령/여객자동차운수사업법시행령/제16조' },
+    { name: '여객자동차 운수사업법 시행규칙 제49조·제53조', url: 'https://www.law.go.kr/법령/여객자동차운수사업법시행규칙' },
+    { name: '화물자동차 운수사업법 제9조·제9조의2', url: 'https://www.law.go.kr/법령/화물자동차운수사업법/제9조' },
+    { name: '도로교통법 제93조', url: 'https://www.law.go.kr/법령/도로교통법/제93조' },
+    { name: '특정강력범죄의 처벌에 관한 특례법 제2조', url: 'https://www.law.go.kr/법령/특정강력범죄의처벌에관한특례법/제2조' },
+    { name: '특정범죄 가중처벌 등에 관한 법률 제5조의9', url: 'https://www.law.go.kr/법령/특정범죄가중처벌등에관한법률/제5조의9' },
+    { name: '아동·청소년의 성보호에 관한 법률 제2조·제56조', url: 'https://www.law.go.kr/법령/아동청소년의성보호에관한법률' },
+    { name: '성폭력범죄의 처벌 등에 관한 특례법 제2조', url: 'https://www.law.go.kr/법령/성폭력범죄의처벌등에관한특례법/제2조' }
+  ];
+
+  var DOCS = [
+    { id: 'license',  label: '운전면허증',                       need: 'always' },
+    { id: 'record',   label: '운전경력증명서(경찰서·면허시험장 발급)', need: 'always' },
+    { id: 'aptitude', label: '운전적성 정밀검사 결과(3년 유효)',   need: 'always' },
+    { id: 'judgment', label: '판결문(법령의 적용·형 확정일 확인)',  need: 'criminal' },
+    { id: 'release',  label: '출소증명원·형집행종료확인서',        need: 'prison' },
+    { id: 'probation',label: '집행유예 판결문(유예기간 확인)',      need: 'probation' },
+    { id: 'cancel',   label: '자격취소 처분서',                   need: 'qualcancel' }
+  ];
+
+  /* ------------------------------------------------------------------
+     3. 처분·전과 유형 정의
+     ------------------------------------------------------------------ */
+  var CASE_TYPES = [
+    {
+      id: 'strong_felony', group: '형사 전력',
+      label: '특정강력범죄·특가법·상습범 — 금고 이상',
+      short: '특강법 등 금고 이상',
+      sentence: true,
+      dateHint: '특강법 제2조 제1항(살인·약취유인·강도·강간상해·폭력행위처벌법 제4조 단체 구성 등), 특가법 제5조의2~5의5·5의8·5조의9·제11조, 형법 제332조·제341조·제363조',
+      taxiYears: 20,
+      taxiBasis: '시행령 제16조 제2항 제1호 가목·나목·타목·파목'
+    },
+    {
+      id: 'drug', group: '형사 전력',
+      label: '마약류 관리법 위반 — 금고 이상',
+      short: '마약류 금고 이상',
+      sentence: true,
+      dateHint: '마약류 관리에 관한 법률에 따른 죄(투약·매매·소지·운반 등)',
+      taxiYears: 20,
+      taxiBasis: '시행령 제16조 제2항 제1호 라목~카목(죄명별 2~20년)'
+    },
+    {
+      id: 'sexual_offense', group: '형사 전력',
+      label: '성폭력·아청법 위반 — 금고 이상',
+      short: '성폭력·아청법',
+      sentence: true,
+      scope: true,
+      dateHint: '성폭력처벌법·형법 제32장의 죄, 아동·청소년의 성보호에 관한 법률 위반',
+      taxiYears: 20,
+      taxiBasis: '시행령 제16조 제2항 제2호·제3호'
+    },
+    {
+      id: 'other_felony', group: '형사 전력',
+      label: '그 밖의 범죄 — 금고 이상(법조 미확인)',
+      short: '기타 금고 이상',
+      sentence: true,
+      dateHint: '살인·강도·성범죄·마약·상습범 목록에 없는 죄(사기·횡령·폭행·교통사고 등)'
+    },
+    {
+      id: 'drunken_cancel', group: '운전면허 처분',
+      label: '음주운전으로 운전면허 취소',
+      short: '음주 취소',
+      dateLabel: '면허취소일',
+      conv: true,
+      dateHint: '도로교통법 제93조 제1항 제1호~제3호의2(음주·재범·측정거부)'
+    },
+    {
+      id: 'drug_drive_cancel', group: '운전면허 처분',
+      label: '약물운전으로 운전면허 취소',
+      short: '약물 취소',
+      dateLabel: '면허취소일',
+      conv: true,
+      dateHint: '도로교통법 제93조 제1항 제4호·제4호의2(약물·측정거부)'
+    },
+    {
+      id: 'drunken_suspend', group: '운전면허 처분',
+      label: '음주운전으로 운전면허 정지',
+      short: '음주 정지',
+      dateLabel: '정지처분일(정지 시작일)',
+      dateHint: '도로교통법 제93조 제1항 제1호에 해당하여 행하여진 정지처분'
+    },
+    {
+      id: 'unlicensed_drive', group: '운전면허 처분',
+      label: '무면허·정지 중 운전(벌금형 이상)',
+      short: '무면허 운전',
+      dateLabel: '형 확정일',
+      dateHint: '도로교통법 제43조 위반 — 벌금형 이상 선고 또는 제93조 제1항 제19호 취소'
+    },
+    {
+      id: 'mass_casualty', group: '운전면허 처분',
+      label: '대형 사고로 면허 취소',
+      short: '대형사고 취소',
+      dateLabel: '면허취소일',
+      dateHint: '3명 이상 사망(30일 내 포함) 또는 20명 이상 사상 사고 + 제93조 제1항 제10호 취소'
+    },
+    {
+      id: 'accident_cancel', group: '운전면허 처분',
+      label: '교통사고로 면허 취소(대형 아님)',
+      short: '사고 취소',
+      dateLabel: '면허취소일',
+      dateHint: '도로교통법 제93조 제1항 제10호 — 사상자가 있어도 대형 사고 기준 미만인 경우'
+    },
+    {
+      id: 'reckless_cancel', group: '운전면허 처분',
+      label: '난폭운전·공동위험행위로 면허 취소',
+      short: '난폭·공동위험 취소',
+      dateLabel: '면허취소일',
+      dateHint: '도로교통법 제93조 제1항 제5호(공동위험행위)·제5호의2(난폭운전)'
+    },
+    {
+      id: 'retaliatory_suspend', group: '운전면허 처분',
+      label: '보복운전으로 면허 정지',
+      short: '보복운전 정지',
+      dateLabel: '정지처분일(정지 시작일)',
+      endLabel: '정지 종료일(선택)',
+      dateHint: '도로교통법 제93조 제1항 제10호의2 — 형법 제258조의2·제261조·제284조·제369조'
+    },
+    {
+      id: 'hit_and_run', group: '운전면허 처분',
+      label: '사고 후 미조치(뺑소니)로 면허 취소',
+      short: '사고미조치 취소',
+      dateLabel: '면허취소일',
+      dateHint: '도로교통법 제93조 제1항 제6호(제54조 제1항·제2항 위반)'
+    },
+    {
+      id: 'qual_cancel', group: '자격·기타',
+      label: '운전자격(버스·택시·화물) 취소',
+      short: '자격취소',
+      dateLabel: '자격취소일',
+      qualType: true,
+      dateHint: '여객법 제87조 / 화물법 제23조에 따른 운전자격 취소'
+    },
+    {
+      id: 'traffic_fine', group: '자격·기타',
+      label: '교통·운수법규 위반 벌금(형 확정)',
+      short: '벌금형',
+      dateLabel: '형 확정일',
+      dateHint: '도로교통법·여객법·화물법 위반으로 벌금형이 확정된 경우(실형·집행유예 아님)'
+    },
+    {
+      id: 'fine_only', group: '자격·기타',
+      label: '벌금형 단독 — 금고 이상 아님',
+      short: '벌금형',
+      dateLabel: '형 확정일',
+      dateHint: '금고 이상의 형이 아닌 벌금형만 확정된 경우 — 결격사유 아님'
+    }
+  ];
+  var TYPE = {};
+  CASE_TYPES.forEach(function (t) { TYPE[t.id] = t; });
+
+  var QUAL_TYPES = [
+    { key: 'bus', label: '버스운전자격' },
+    { key: 'taxi', label: '택시운전자격' },
+    { key: 'truck', label: '화물운송 종사자격' }
+  ];
+
+  /* ------------------------------------------------------------------
+     4. 판정 항목 생성
+     ------------------------------------------------------------------ */
+  function item(o) {
+    var it = {
+      m: o.m || 2,
+      level: o.level,
+      tag: o.tag || '',
+      label: o.label || '',
+      basis: o.basis || '',
+      start: o.start || '',
+      years: (typeof o.years === 'number' ? o.years : null),
+      release: o.release || null,
+      text: o.text || '',
+      note: o.note || ''
+    };
+    return it;
+  }
+
+  function block(tag, label, startISO, years, text, note) {
+    var st = parseISO(startISO);
+    var rel = st ? iso(addYears(st, years)) : null;
+    return item({
+      level: 'block', tag: tag, label: label,
+      basis: (st ? '기산 ' + startISO : '기산일 미확인') + ' + ' + years + '년',
+      start: startISO || '', years: years, release: rel,
+      text: text, note: note || ''
+    });
+  }
+
+  /* ------------------------------------------------------------------
+     5. 업종별 공통 조문 이름
+     ------------------------------------------------------------------ */
+  function art(family, passengerNo, truckNo) {
+    return family === 'truck' ? '화물법 ' + truckNo : '여객법 ' + passengerNo;
+  }
+
+  /* ------------------------------------------------------------------
+     6. 사건 1건 평가
+     ------------------------------------------------------------------ */
+  function evalCase(c, ctx) {
+    var out = [];
+    var fam = ctx.family;
+    var taxi = ctx.industry === 'taxi';
+    var t = TYPE[c.type];
+    if (!t) return out;
+
+    var sentence = c.sentence || 'prison';
+    var probYears = clampInt(c.probYears, 1, 10, 2);
+    var strongFlag = !!c.strongFlag;     // 특강법 제2조 제1항 제3호·제4호 해당(사용자 확인)
+    var scope = c.scope === 'child' ? 'child' : 'adult';
+
+    /* ---- (가) 형사 전력 계열 ---- */
+    if (t.sentence) {
+      var isPrison = sentence === 'prison';
+      var startISO = isPrison ? c.endDate : c.confDate;
+      var yearsForSentence = isPrison ? 2 : probYears;
+      var startLabel = isPrison ? '집행종료일' : '형 확정일';
+
+      if (!parseISO(startISO)) {
+        if (t.id === 'sexual_offense' && fam === 'passenger' && !strongFlag && !taxi) {
+          out.push(item({
+            m: 3, level: 'clear', tag: '특강법 미해당', label: t.short,
+            text: '단순 아청법·성폭력 범죄는 특정강력범죄법 제2조 제1항 열거죄가 아니어서 버스 결격사유(여객법 제24조 제3항 제1호)에는 해당하지 않습니다. 날짜는 다른 사유 확인용입니다.'
+          }));
+        }
+        out.push(item({
+          m: 2, level: 'check', tag: '기산일 미확인', label: t.short,
+          text: (isPrison ? '실형 집행종료일(출소일·형기만료일)' : '형 확정일') + '이 입력되지 않았습니다. 판결문·출소증명원으로 확인해 주십시오.'
+        }));
+        return out;
+      }
+
+      if (t.id === 'other_felony') {
+        // 적용 법조가 확인되지 않은 죄 — 목록 해당 여부에 따라 결론이 갈림
+        out.push(item({
+          m: 3, level: 'check', tag: '판결문 확인 필요', label: '기타 금고 이상',
+          start: startISO, basis: startLabel + ' ' + startISO,
+          text: '판결문의 「법령의 적용」에서 적용 법조를 확인해야 합니다. 특강법·특가법·마약류법·형법 제332조·제341조·제363조에 해당하면 결격이고, 그 밖의 죄(사기·횡령·폭행·교통사고 등)는 결격이 아닙니다.' + (fam === 'truck' ? ' 화물운송 종사자격은 화물법 위반일 때만 결격입니다(법 제9조 제1호).' : ''),
+          note: fam === 'truck' ? '화물법 위반 실형이면 법 제9조 제1호(2년)가 적용됩니다.' : ''
+        }));
+        if (fam === 'truck' && isPrison) {
+          out.push(block('화물법 제9조 제1호', '화물법 위반 실형', startISO, 2,
+            '화물자동차 운수사업법을 위반하여 징역 이상의 실형을 선고받은 경우 집행종료일부터 2년간 결격입니다(판결문상 죄명이 화물법 위반일 때).'));
+        }
+        return out;
+      }
+
+      if (t.id === 'sexual_offense') {
+        if (fam === 'passenger') {
+          if (strongFlag) {
+            out.push(block(art(fam, '제24조 제3항 제1호 가목'), t.short, startISO, yearsForSentence,
+              (isPrison ? '특정강력범죄(흉기 휴대·2인 이상 합동 강간, 강간 등 상해·치상, 성범죄 2회 이상 실형 재범)에 해당하여 ' + startLabel + '부터 2년간 결격입니다.'
+                        : '특정강력범죄에 해당하는 죄로 집행유예를 선고받아 유예기간 중에는 결격입니다.')));
+          } else {
+            out.push(item({
+              m: 3, level: 'clear', tag: '특강법 미해당', label: t.short,
+              text: (taxi
+                ? '특정강력범죄법 제2조 제1항에 열거되지 않아 제24조 제3항 제1호(2년)에는 해당하지 않습니다. 다만 택시는 제4항 가중규정이 따로 적용됩니다(위 [결격 중] 항목 참조).'
+                : '단순 아청법 강간(제7조 제1항)이나 성인 대상 기본 성폭력죄는 특정강력범죄법 제2조 제1항에 열거되지 않아 버스 결격사유(여객법 제24조 제3항 제1호)에 해당하지 않습니다.')
+            }));
+          }
+          if (taxi) {
+            out.push(block('여객법 제24조 제4항 제1호 ' + (scope === 'child' ? '다목' : '나목'), t.short + ' (택시 가중)', startISO,
+              isPrison ? t.taxiYears : probYears,
+              isPrison
+                ? '일반·개인택시는 법 제24조 제4항에 따라 ' + (scope === 'child' ? '아동·청소년대상 성범죄' : '성폭력범죄') +
+                  '로 금고 이상의 형을 받으면 ' + startLabel + '부터 최대 20년(시행령상 ' + t.taxiYears + '년)간 결격입니다.'
+                : '일반·개인택시는 법 제24조 제4항에 따라 같은 죄로 집행유예를 선고받아 유예기간 중에는 결격입니다.',
+              '시행령 제16조 제1항: 일반·개인택시에만 적용'));
+            if (scope === 'adult' && isPrison) {
+              out.push(item({
+                m: 3, level: 'info', tag: '나목 범위', label: '성폭력처벌법 조문 확인',
+                text: '나목은 성폭력처벌법 제2조 제1항 제2호~제4호, 제3조~제9조, 제14조, 제14조의2, 제14조의3, 제15조의 죄만 대상입니다. 형법 제297조 단독 강간 등 기본범죄만이면 판결문의 적용 법조를 확인해야 합니다.'
+              }));
+            }
+          }
+        } else {
+          out.push(item({
+            m: 3, level: 'clear', tag: '화물 자격 결격 아님', label: t.short,
+            text: '화물운송 종사자격의 결격사유(화물법 제9조)에는 성범죄 규정이 없습니다. 다만 택배서비스사업 운전업무는 법 제9조의2로 별도 제한됩니다(최대 20년).'
+          }));
+          if (ctx.parcel) {
+            out.push(block('화물법 제9조의2 제1항 제1호 마목', '택배 운전업무 제한', startISO, 20,
+              '택배서비스사업의 운전업무는 자격을 취득해도 종사할 수 없습니다(집행종료일부터 최대 20년).', '시행령 위임 기간 확인'));
+          }
+        }
+        if (scope === 'child') {
+          out.push(item({
+            m: 3, level: 'info', tag: '아청법 제56조', label: '취업제한 별도 확인',
+            text: '아동·청소년대상 성범죄 전력이 있으면 아청법 제56조에 따른 취업제한(어린이 통학버스 운전, 아동·청소년 관련 기관 등)이 따로 적용될 수 있습니다. 자격시험 응시와는 별개로 확인해 주십시오.'
+          }));
+        }
+        return out;
+      }
+
+      /* 특강법·특가법·마약류·상습범 */
+      if (fam === 'passenger') {
+        out.push(block(art(fam, '제24조 제3항 제1호 가목'), t.short, startISO, yearsForSentence,
+          (isPrison ? '금고 이상의 실형을 선고받고 그 집행이 끝나거나 면제된 날부터 2년간 결격입니다.'
+                    : '같은 죄로 금고 이상의 집행유예를 선고받아 유예기간 중이면 결격입니다. 유예기간이 끝나면 형 선고의 효력이 상실되어(형법 제65조) 해제됩니다.'),
+          isPrison ? '' : '유예기간 만료일까지 결격'));
+        if (taxi) {
+          out.push(block('여객법 제24조 제4항 제1호 가목', t.short + ' (택시 가중)', startISO, t.taxiYears,
+            '일반·개인택시는 법 제24조 제4항에 따라 집행종료일부터 최대 20년 범위에서 정한 기간(시행령상 ' + t.taxiYears + '년)이 지나야 합니다.',
+            t.taxiBasis));
+        }
+      } else {
+        if (t.id === 'drug') {
+          out.push(item({
+            m: 3, level: 'clear', tag: '화물 자격 결격 아님', label: t.short,
+            text: '화물법 제9조에는 마약류 범죄 결격 규정이 없습니다. 택배서비스 운전업무만 법 제9조의2로 제한됩니다.'
+          }));
+        } else {
+          out.push(item({
+            m: 3, level: 'clear', tag: '화물 자격 결격 아님', label: t.short,
+            text: '화물법 제9조 제1호는 「화물자동차 운수사업법을 위반한」 징역 이상의 형만 결격으로 규정합니다. 특강법·특가법 전력은 자격 결격이 아니고, 택배서비스 운전업무만 법 제9조의2로 제한됩니다.'
+          }));
+        }
+        if (ctx.parcel) {
+          out.push(block('화물법 제9조의2 제1항 제1호', '택배 운전업무 제한', startISO, isPrison ? 20 : probYears,
+            '택배서비스사업의 운전업무는 자격 취득과 별개로 제한됩니다(최대 20년).', '시행령상 기간 확인'));
+        }
+      }
+      return out;
+    }
+
+    /* ---- (나) 운전면허 처분 계열 ---- */
+    var d1 = c.date;
+
+    switch (t.id) {
+      case 'drunken_cancel':
+      case 'drug_drive_cancel': {
+        if (!parseISO(d1)) { out.push(missingDate(t, '면허취소일')); return out; }
+        var anchorLabel = '면허취소일';
+        var anchor = d1;
+        if (fam === 'truck' && parseISO(c.convDate)) {
+          // 화물법 제9조 제3호는 '면허취소일 또는 형 확정일'을 함께 규정 → 늦은 날 기준(보수적)
+          if (c.convDate > anchor) { anchor = c.convDate; anchorLabel = '형 확정일'; }
+        }
+        if (fam === 'passenger') {
+          out.push(block(art(fam, '제24조 제3항 제3호 가목'), t.short, d1, 5,
+            '도로교통법 제93조 제1항 제1호부터 제4호까지에 해당하여 운전면허가 취소된 사람은 자격시험일 전 5년간 결격입니다. 형량·벌금액과 관계없이 운전경력증명서상 면허취소일이 기산점입니다.',
+            '기산점: 면허취소일(형 확정일 아님)'));
+        } else {
+          out.push(block('화물법 제9조 제3호 가목', t.short, anchor, 5,
+            '운전면허가 취소된 날 또는 벌금형 이상을 선고받고 그 형이 확정된 날부터 5년간 결격입니다. 두 날짜가 다르면 늦은 날을 기준으로 계산했습니다.',
+            '기산: ' + anchorLabel + ' ' + anchor));
+        }
+        return out;
+      }
+
+      case 'drunken_suspend': {
+        if (!parseISO(d1)) { out.push(missingDate(t, '정지처분일')); return out; }
+        if (fam === 'passenger') {
+          out.push(block(art(fam, '제24조 제3항 제4호 가목'), t.short, d1, 3,
+            '「도로교통법」 제93조 제1항 제1호(음주운전)에 해당하여 행하여진 운전면허효력 정지처분을 받은 사람은 자격시험일 전 3년간 결격입니다.',
+            '제4호 가목은 제1호(음주) 정지처분만 해당'));
+        } else {
+          out.push(item({
+            m: 3, level: 'clear', tag: '화물법 정지 결격 없음', label: t.short,
+            text: '화물법 제9조에는 운전면허 정지처분에 대한 결격 규정이 없습니다(제9조 제4호는 제93조 제1항 제5호·제5호의2 취소만 규정). 정지가 끝나 유효한 면허를 보유하고 있으면 응시할 수 있습니다.'
+          }));
+        }
+        return out;
+      }
+
+      case 'unlicensed_drive': {
+        if (!parseISO(d1)) { out.push(missingDate(t, '형 확정일')); return out; }
+        out.push(block(art(fam, '제24조 제3항 제3호 나목', '제9조 제3호 나목'), t.short, d1, 5,
+          '운전면허 없이 또는 효력정지 중에 운전하여 벌금형 이상의 형을 선고받은 사람은 형 확정일부터 5년간 결격입니다.',
+          '조문에 기산점 명시가 없어 1심 선고일과 형 확정일 사이 해석 여지가 있습니다. 실무는 형 확정일 기준입니다.'));
+        return out;
+      }
+
+      case 'mass_casualty': {
+        if (!parseISO(d1)) { out.push(missingDate(t, '면허취소일')); return out; }
+        out.push(block(art(fam, '제24조 제3항 제3호 다목', '제9조 제3호 다목'), t.short, d1, 5,
+          '3명 이상이 사망(사고발생일부터 30일 이내 사망 포함)하거나 20명 이상의 사상자가 발생한 사고를 일으켜 면허가 취소된 경우 취소일부터 5년간 결격입니다.'));
+        return out;
+      }
+
+      case 'accident_cancel': {
+        if (!parseISO(d1)) { out.push(missingDate(t, '면허취소일', true)); return out; }
+        out.push(item({
+          m: 3, level: 'clear', tag: '결격 아님', label: t.short, start: d1,
+          text: '운전 중 고의·과실로 교통사고를 일으켜 면허가 취소된 경우(도로교통법 제93조 제1항 제10호)라도, 3명 이상 사망(30일 내 포함)이나 20명 이상 사상의 대형 사고가 아니면 여객법 제24조 제3항 제3호 다목·화물법 제9조 제3호 다목의 결격사유에 해당하지 않습니다. 사고 후 미조치로 함께 취소되었다면 제6호 해당 여부를 따로 확인하십시오.'
+        }));
+        return out;
+      }
+
+      case 'reckless_cancel': {
+        if (!parseISO(d1)) { out.push(missingDate(t, '면허취소일')); return out; }
+        out.push(block(art(fam, '제24조 제3항 제4호 나목', '제9조 제4호'), t.short, d1, 3,
+          '공동위험행위(제93조 제1항 제5호)·난폭운전(제5호의2)으로 운전면허가 취소된 사람은 취소일부터 3년간 결격입니다(화물은 법 제9조 제4호).'));
+        return out;
+      }
+
+      case 'retaliatory_suspend': {
+        out.push(item({
+          m: 3, level: 'clear', tag: '결격 아님', label: t.short, start: d1,
+          text: '자동차를 이용한 특수상해·특수폭행 등(도로교통법 제93조 제1항 제10호의2)으로 인한 정지는 ' +
+                (fam === 'passenger'
+                  ? '여객법 제24조 제3항 제4호 가목이 정한 「제93조 제1항 제1호에 해당하여 행하여진 정지처분」에 해당하지 않아 3년 결격이 적용되지 않습니다.'
+                  : '화물법 제9조에 정지처분 결격 규정이 없어 적용되지 않습니다.') +
+                ' 정지가 이미 끝나 유효한 면허를 보유하고 있으면 응시할 수 있습니다.'
+        }));
+        if (!parseISO(d1)) { out.push(missingDate(t, '정지처분일', true)); return out; }
+        if (parseISO(c.endDate)) {
+          if (c.endDate >= ctx.examDate) {
+            out.push(item({
+              m: 3, level: 'block', tag: '면허 정지', label: '정지 중 응시 불가',
+              start: c.endDate, release: c.endDate, basis: '정지 종료일 ' + c.endDate,
+              text: '정지 종료일이 시험일 이후이므로 정지가 끝난 뒤 응시하실 수 있습니다.'
+            }));
+          }
+        } else {
+          out.push(item({
+            m: 3, level: 'info', tag: '정지기간 확인', label: '정지 종료일 확인',
+            text: '정지 집행 중에는 운전면허가 정지 상태이므로 응시·자격 취득이 불가합니다. 정지 종료일을 확인해 주십시오.'
+          }));
+        }
+        return out;
+      }
+
+      case 'hit_and_run': {
+        out.push(item({
+          m: 3, level: 'clear', tag: '결격 아님', label: t.short, start: d1,
+          text: '사고 후 미조치(제93조 제1항 제6호)로 인한 취소는 여객법 제24조 제3항 제3호 가목(제1호~제4호)·다목(제10호), 제4호 나목(제5호·제5호의2) 어디에도 해당하지 않아 결격사유가 아닙니다. 5년 내 다른 처분·전력이 없는지 확인하십시오.'
+        }));
+        if (!parseISO(d1)) { out.push(missingDate(t, '면허취소일', true)); return out; }
+        return out;
+      }
+
+      case 'qual_cancel': {
+        if (!parseISO(d1)) { out.push(missingDate(t, '자격취소일')); return out; }
+        var qt = c.qualType || ctx.industry;
+        var sameSector = (fam === 'truck') ? (qt === 'truck') : (qt === 'bus' || qt === 'taxi');
+        if (!sameSector) {
+          out.push(item({
+            m: 3, level: 'clear', tag: '다른 분야 자격', label: t.short,
+            text: '취소된 자격이 응시하려는 분야와 다르면 해당 법률의 응시제한이 적용되지 않습니다(여객법 제87조 / 화물법 제23조는 각각의 자격에만 적용).'
+          }));
+          return out;
+        }
+        if (fam === 'truck') {
+          out.push(block('화물법 제9조 제2호', t.short, d1, 2,
+            '화물운송 종사자격이 취소된 날부터 2년간 자격을 다시 취득할 수 없습니다.'));
+        } else {
+          out.push(block('여객법 시행규칙 제53조 제2항', t.short, d1, 1,
+            '여객법 제87조에 따라 운전자격이 취소된 날부터 1년간 운전자격시험에 응시할 수 없습니다.',
+            '정기적성검사 미필로 면허가 취소되어 자격이 취소된 경우는 제외'));
+        }
+        return out;
+      }
+
+      case 'traffic_fine': {
+        if (!parseISO(d1)) { out.push(missingDate(t, '형 확정일', true)); return out; }
+        out.push(item({
+          m: 3, level: 'clear', tag: '결격 아님', label: t.short, start: d1,
+          text: '벌금형만으로는 결격사유가 아닙니다(실형·집행유예 아님). 다만 같은 사안으로 기존 운전자격이 취소되었거나, 5년 내 음주·무면허 등 운전면허 처분이 있으면 별도로 판단해야 합니다.'
+        }));
+        return out;
+      }
+
+      case 'fine_only': {
+        if (!parseISO(d1)) { out.push(missingDate(t, '형 확정일', true)); return out; }
+        out.push(item({
+          m: 3, level: 'clear', tag: '결격 아님', label: t.short, start: d1,
+          text: '금고 이상의 형이 아닌 벌금형만으로는 결격사유가 아닙니다. 다만 같은 사안으로 운전면허 취소·정지 처분이 있었으면 그 처분은 따로 판단합니다(음주취소 5년·음주정지 3년 등).'
+        }));
+        return out;
+      }
+    }
+    return out;
+  }
+
+  function missingDate(t, label, soft) {
+    return item({
+      m: soft ? 3 : 2, level: soft ? 'info' : 'check',
+      tag: soft ? '날짜 미확인 · 판정 영향 없음' : '날짜 미입력', label: t.short,
+      text: label + '이 입력되지 않았습니다.' +
+        (soft ? ' 이 사유는 결격사유가 아니므로 응시 여부 판정에는 영향이 없습니다. 안내문에 처분 내용을 적기 위해 확인해 두면 좋습니다.'
+              : ' 해당 날짜를 확인해 주십시오.')
+    });
+  }
+
+  function clampInt(v, min, max, dflt) {
+    var n = parseInt(v, 10);
+    if (isNaN(n)) return dflt;
+    if (n < min) return min;
+    if (n > max) return max;
+    return n;
+  }
+
+  /* ------------------------------------------------------------------
+     7. 전체 평가
+     ------------------------------------------------------------------ */
+  function evaluateAll(input) {
+    input = input || {};
+    var ind = INDUSTRY[input.industry] ? input.industry : 'bus';
+    var ctx = {
+      industry: ind,
+      family: INDUSTRY[ind].family,
+      examDate: parseISO(input.examDate) ? input.examDate : todayISO(),
+      parcel: !!input.parcel
+    };
+    var exam = ctx.examDate;
+    var items = [];
+
+    /* ① 기초자료·면허 확인관 */
+    var lic = input.license || {};
+    var licStatus = lic.status || 'valid';
+    if (licStatus === 'revoked') {
+      items.push(item({
+        m: 1, level: 'block', tag: ctx.family === 'truck' ? '화물법 제8조 제1항 제1호' : '여객법 시행규칙 제49조 제1항 제1호',
+        label: '면허 취소 상태',
+        text: '운전면허가 취소된 상태에서는 「사업용 자동차를 운전하기에 적합한 운전면허를 보유」해야 하는 응시 요건을 갖출 수 없어 응시할 수 없습니다. 운전면허를 다시 취득한 뒤(운전경력 요건 충족 후) 응시하십시오.',
+        release: null, noDate: true
+      }));
+    } else if (licStatus === 'suspended') {
+      if (parseISO(lic.suspendEnd)) {
+        items.push(item({
+          m: 1, level: 'block', tag: ctx.family === 'truck' ? '화물법 제8조 제1항 제1호' : '여객법 시행규칙 제49조 제1항 제1호',
+          label: '면허 정지 중', start: lic.suspendEnd, release: lic.suspendEnd,
+          basis: '정지 종료일 ' + lic.suspendEnd,
+          text: '운전면허 효력이 정지된 기간에는 응시·자격 취득이 불가합니다. 정지가 끝난 뒤 응시하십시오.'
+        }));
+      } else {
+        items.push(item({
+          m: 1, level: 'check', tag: '정지 종료일 미확인', label: '면허 정지 중',
+          text: '면허 정지 기간이 끝나야 응시할 수 있습니다. 정지 종료일을 확인해 주십시오.'
+        }));
+      }
+    } else {
+      items.push(item({
+        m: 1, level: 'clear', tag: '면허 유효', label: '운전면허 유효',
+        text: '운전면허가 유효하여 응시 요건(면허 보유·운전경력)을 갖추었습니다.'
+      }));
+    }
+
+    /* 서류 체크 */
+    var docs = input.docs || {};
+    var needDoc = function (kind) {
+      if (kind === 'always') return true;
+      if (kind === 'criminal') return hasSentenceCase(input.cases);
+      if (kind === 'prison') return hasPrison(input.cases);
+      if (kind === 'probation') return hasProbation(input.cases);
+      if (kind === 'qualcancel') return hasType(input.cases, 'qual_cancel');
+      return false;
+    };
+    var missingDocs = [];
+    DOCS.forEach(function (d) {
+      if (needDoc(d.need) && !docs[d.id]) missingDocs.push(d.label);
+    });
+
+    /* ② 사건별 */
+    var cases = (input.cases || []).filter(function (c) { return c && c.type; });
+    cases.forEach(function (c) {
+      var r = evalCase(c, ctx);
+      r.forEach(function (x) { items.push(x); });
+    });
+
+    /* ②-2 파서가 넘긴 확인 항목·참고 사항 */
+    (input.extraChecks || []).forEach(function (c) {
+      items.push(item({ m: c.m || 3, level: 'check', tag: c.tag || '확인 필요', label: c.label || '', text: c.text || '' }));
+    });
+    (input.extraNotes || []).forEach(function (c) {
+      items.push(item({ m: c.m || 3, level: 'info', tag: c.tag || '참고', label: c.label || '', text: c.text || '' }));
+    });
+
+    /* ③ 예외·경합 */
+    var blocks = [], checks = [], clears = [], infos = [];
+    items.forEach(function (it) {
+      if (it.level === 'block') blocks.push(it);
+      else if (it.level === 'check') checks.push(it);
+      else if (it.level === 'clear') clears.push(it);
+      else infos.push(it);
+    });
+
+    // 실형·집유 동시 존재 등 경합 안내
+    var prisonCnt = (input.cases || []).filter(function (c) { return c.type && TYPE[c.type] && TYPE[c.type].sentence && c.sentence !== 'probation'; }).length;
+    var listedCnt = (input.cases || []).filter(function (c) { return c.type && ['strong_felony', 'drug', 'sexual_offense'].indexOf(c.type) >= 0; }).length;
+    if (prisonCnt > 1) {
+      infos.push(item({
+        m: 3, level: 'info', tag: '경합 처리', label: '사건 여러 건',
+        text: '형사 전력이 2건 이상이면 가장 늦게 끝나는 결격기간을 기준으로 판정합니다. 각 사건의 기산일이 다르므로 계산표의 만료일 중 가장 늦은 날을 보십시오.'
+      }));
+    }
+    if (listedCnt > 0 && ctx.industry === 'truck') {
+      infos.push(item({
+        m: 3, level: 'info', tag: '업종 차이', label: '화물은 결격 범위가 좁음',
+        text: '화물운송 종사자격은 여객(버스·택시)과 달리 특강법·마약류·성범죄 전력을 자격 결격으로 규정하지 않습니다. 택배서비스 운전업무 종사 계획이 있으면 법 제9조의2 제한을 함께 확인하십시오.'
+      }));
+    }
+    if (missingDocs.length) {
+      infos.push(item({
+        m: 1, level: 'info', tag: '서류 확인', label: '준비 서류',
+        text: '아직 확인되지 않은 서류: ' + missingDocs.join(', ') + '. 접수 전에 준비해 주십시오. (서류 미비는 결격판정과 별개입니다.)'
+      }));
+    }
+
+    /* 최종 판정 */
+    var dated = blocks.filter(function (b) { return b.release; });
+    var worst = null;
+    dated.forEach(function (b) { if (!worst || b.release > worst.release) worst = b; });
+    var noDateBlock = blocks.some(function (b) { return !b.release; });
+
+    var possibleFrom = worst ? iso(addDays(parseISO(worst.release), 1)) : null;
+    blocks.forEach(function (b) {
+      b.active = b.release ? (iso(addDays(parseISO(b.release), 1)) > exam) : true;
+    });
+    var verdict;
+    if (noDateBlock) verdict = 'unavailable';
+    else if (possibleFrom && possibleFrom > exam) verdict = 'unavailable';
+    else if (checks.length) verdict = 'check';
+    else verdict = 'available';
+
+    var res = {
+      version: VERSION,
+      lawChecked: LAW_CHECKED,
+      ctx: ctx,
+      industryLabel: INDUSTRY[ind].label,
+      examDate: exam,
+      verdict: verdict,
+      possibleFrom: possibleFrom,
+      worst: worst,
+      blocks: blocks.sort(function (a, b) { return (b.release || '9') < (a.release || '9') ? -1 : 1; }),
+      activeBlocks: blocks.filter(function (b) { return b.active; }),
+      expiredBlocks: blocks.filter(function (b) { return !b.active; }),
+      checks: checks,
+      clears: clears,
+      infos: infos,
+      items: items,
+      missingDocs: missingDocs,
+      caseCount: cases.length
+    };
+    res.notice = buildNotice(res, input);
+    return res;
+  }
+
+  function hasType(cases, t) {
+    return (cases || []).some(function (c) { return c && c.type === t; });
+  }
+  function hasSentenceCase(cases) {
+    return (cases || []).some(function (c) { return c && TYPE[c.type] && TYPE[c.type].sentence; });
+  }
+  function hasPrison(cases) {
+    return (cases || []).some(function (c) { return c && TYPE[c.type] && TYPE[c.type].sentence && c.sentence !== 'probation'; });
+  }
+  function hasProbation(cases) {
+    return (cases || []).some(function (c) { return c && TYPE[c.type] && TYPE[c.type].sentence && c.sentence === 'probation'; });
+  }
+
+  /* ------------------------------------------------------------------
+     8. 안내문 생성
+     ------------------------------------------------------------------ */
+  var VERDICT_LABEL = {
+    available: '시험응시 가능',
+    unavailable: '시험응시 결격',
+    check: '확인 필요'
+  };
+
+  function buildNotice(res, input) {
+    var L = [];
+    var indName = res.industryLabel;
+    var examName = indName === '버스' ? '버스운전 자격시험' : (indName === '택시' ? '택시운전 자격시험' : '화물운송 종사자격시험');
+
+    L.push('[ ' + examName + ' 결격사유 검토 결과 ]');
+    L.push('');
+    L.push('○ 응시 예정일: ' + krDate(res.examDate));
+    L.push('○ 응시 업종: ' + indName + (indName === '택시' ? '(일반·개인택시)' : ''));
+    L.push('○ 판정: ' + VERDICT_LABEL[res.verdict]);
+    if (res.verdict === 'unavailable') {
+      if (res.possibleFrom) L.push('○ 응시 가능 시점: ' + krDate(res.possibleFrom) + ' 이후');
+      else L.push('○ 응시 가능 시점: 운전면허 재취득 후');
+    } else if (res.verdict === 'check') {
+      L.push('○ 잠정 가능 시점: ' + (res.possibleFrom ? krDate(res.possibleFrom) + ' 이후' : '추가 확인 후 결정'));
+    }
+    L.push('');
+    L.push('○ 검토 근거');
+
+    if (res.activeBlocks.length) {
+      L.push(' [결격 중]');
+      res.activeBlocks.forEach(function (b) {
+        L.push('  - ' + b.label + ': ' + (b.release ? '결격기간 만료 ' + krDate(b.release) + ' (' + b.basis + ')' : '기산일 확인 필요')
+          + '\n    근거: ' + b.tag + (b.note ? ' / ' + b.note : ''));
+      });
+    }
+    if (res.expiredBlocks.length) {
+      L.push(' [기간이 지난 사유 — 응시에 지장 없음]');
+      res.expiredBlocks.forEach(function (b) {
+        L.push('  - ' + b.label + ': ' + krDate(b.release) + ' 만료 (' + b.basis + ') · ' + b.tag);
+      });
+    }
+    if (res.checks.length) {
+      L.push(' [확인 필요]');
+      res.checks.forEach(function (c) {
+        L.push('  - ' + (c.label ? c.label + ': ' : '') + c.text);
+      });
+    }
+    if (res.clears.length) {
+      L.push(' [결격 아님으로 확인]');
+      res.clears.forEach(function (c) {
+        L.push('  - ' + (c.label ? c.label : '해당 사항') + ' — ' + c.text);
+      });
+    }
+    L.push('');
+    L.push('○ 안내 말씀');
+    if (res.verdict === 'available') {
+      L.push('  제출·확인된 내용 기준으로 결격사유에 해당하지 않아 응시하실 수 있습니다.');
+      if (res.expiredBlocks.length) L.push('  [기간이 지난 사유]는 결격기간이 지나 응시에 영향을 주지 않습니다.');
+      L.push('  접수 시 운전면허증과 운전경력증명서를 지참해 주시고, 운전적성 정밀검사 적합 판정(3년 유효)을 함께 확인해 주시기 바랍니다.');
+    } else if (res.verdict === 'unavailable') {
+      L.push('  현재는 결격사유에 해당하여 응시하실 수 없습니다.');
+      if (res.possibleFrom) L.push('  ' + krDate(res.possibleFrom) + ' 이후에 응시하실 수 있으니, 그 이후 접수해 주시기 바랍니다.');
+      else L.push('  운전면허를 다시 취득하신 뒤 응시하실 수 있습니다.');
+      L.push('  결격기간은 시험일(접수일이 아닌 시험 실시일)을 기준으로 계산합니다.');
+    } else {
+      L.push('  제출된 자료만으로는 판정이 어려워 추가 확인이 필요합니다.');
+      L.push('  위 [확인 필요] 항목의 서류를 준비해 주시면 최종 판정을 도와드리겠습니다.');
+    }
+    if (res.infos.length) {
+      L.push('');
+      L.push('○ 참고');
+      res.infos.forEach(function (i) { L.push('  - ' + i.tag + ': ' + i.text); });
+    }
+    L.push('');
+    L.push('※ 본 검토는 제출된 자료를 기준으로 한 사전 검토입니다. 접수 시 운전경력증명서·범죄경력 조회 결과에 따라 달라질 수 있으며, 최종 판정은 접수 기관의 확인을 따릅니다.');
+    return L.join('\n');
+  }
+
+  /* ------------------------------------------------------------------
+     9. 내보내기
+     ------------------------------------------------------------------ */
+  root.TSV = {
+    VERSION: VERSION,
+    LAW_CHECKED: LAW_CHECKED,
+    INDUSTRY: INDUSTRY,
+    CASE_TYPES: CASE_TYPES,
+    TYPE: TYPE,
+    QUAL_TYPES: QUAL_TYPES,
+    DOCS: DOCS,
+    LINKS: LINKS,
+    VERDICT_LABEL: VERDICT_LABEL,
+    evaluateAll: evaluateAll,
+    buildNotice: buildNotice,
+    util: {
+      parseISO: parseISO, iso: iso, addYears: addYears, addDays: addDays,
+      todayISO: todayISO, krDate: krDate
+    }
+  };
+
+})(typeof globalThis !== 'undefined' ? globalThis : this);
+
+</script>
+<script>
+/* =====================================================================
+   TSV 사유 파서 — 자연어 메모 → 판정 입력 (DOM 의존 없음)
+   "보복운전으로 3개월 면허정지" 같은 실무 메모를 읽어 사건으로 바꿉니다.
+   ===================================================================== */
+(function (root) {
+  'use strict';
+
+  var TSV = root.TSV;
+  var U = TSV.util;
+
+  var EXAMPLES = [
+    { label: '보복운전 3개월 정지', text: '보복운전으로 3개월 면허정지' },
+    { label: '음주 집행유예 2년', text: '2021.12.15 확정 음주운전 징역 1년 집행유예 2년' },
+    { label: '아청법 강간 2년 6개월', text: '2022.2.19 확정 아청법 강간 2년 6개월' },
+    { label: '무면허 벌금형', text: '무면허 운전 벌금형 2024.3.10' },
+    { label: '특가법 뺑소니 취소', text: '특가법 뺑소니 면허취소 2023.1.5' },
+    { label: '음주취소 5년 경과', text: '음주운전 면허취소 2021.9.10' },
+    { label: '난폭운전 취소', text: '난폭운전 면허취소 2024.5.2' },
+    { label: '마약 실형', text: '마약 투약 징역 1년 6개월 2023.6.30 확정' }
+  ];
+
+  /* 죄명·사유 키워드 (들어오는 순서가 판정 사건 생성 순서) */
+  var CRIME_RULES = [
+    { key: 'hit_run',     re: /(뺑소니|도주\s*차량|도주행위|사고\s*후\s*미조치|사고미조치|사고\s*미조치|미조치|도망)/ },
+    { key: 'retaliatory', re: /(보복\s*운전|보복운전)/ },
+    { key: 'reckless',    re: /(난폭\s*운전|난폭운전|공동\s*위험\s*행위|공동위험행위|공동위험)/ },
+    { key: 'unlicensed',  re: /(무면허|면허\s*없이|정지\s*중\s*운전|무자격\s*운전)/ },
+    { key: 'drug_drive',  re: /(약물\s*운전|약물운전|약물\s*측정\s*거부)/ },
+    { key: 'drunk',       re: /(음주\s*운전|음주운전|음주\s*측정\s*거부|음주측정거부|술\s*(?:을\s*)?(?:먹고|마시고)\s*운전|음주)/ },
+    { key: 'sexual',      re: /(아청법|아동\s*[·ㆍ\s]?\s*청소년[^.]{0,12}성(?:범죄|폭력)|성폭력|성폭행|성폭력처벌법|강간|강제추행|성추행|성착취|준강간|유사강간|몰카)/ },
+    { key: 'strong',      re: /(특정강력|특강법|특가법|살인|강도|흉기|합동|상습|약취|유인|방화|조직폭력|폭력행위|치상)/ },
+    { key: 'drug',        re: /(마약|향정|대마|필로폰|코카인|메스암페타민|엑스터시|야바)/ },
+    { key: 'property',    re: /(절도|사기|횡령|배임|장물|공갈)/ },
+    { key: 'qual_cancel', re: /(자격\s*취소|자격취소|종사자격\s*취소|운전자격\s*취소)/ },
+    { key: 'mass',        re: /(대형\s*사고|대형사고|3명\s*이상\s*사망|20명\s*이상\s*사상)/ }
+  ];
+
+  var ROLES = [
+    { role: 'end',     re: /(출소|형기\s*만료|집행\s*종료|집행종료|면제|석방|만료|종료)/, pri: 0 },
+    { role: 'conf',    re: /(확정|선고)/, pri: 1 },
+    { role: 'cancel',  re: /(취소|결격)/, pri: 2 },
+    { role: 'suspend', re: /(정지)/, pri: 3 },
+    { role: 'event',   re: /(사고|적발|단속|위반|음주|처분)/, pri: 4 }
+  ];
+
+  var YEARS_BY_TYPE = {
+    drunken_cancel: 5, drug_drive_cancel: 5, drunken_suspend: 3,
+    unlicensed_drive: 5, mass_casualty: 5, reckless_cancel: 3,
+    hit_and_run: 0, retaliatory_suspend: 0, accident_cancel: 0,
+    traffic_fine: 0, fine_only: 0, qual_cancel: 1
+  };
+
+  /* ----------------------------------------------------------------
+     유틸
+     ---------------------------------------------------------------- */
+  function norm(s) {
+    return String(s == null ? '' : s)
+      .replace(/[\u200b-\u200d\ufeff]/g, '')
+      .replace(/[\u2018\u2019]/g, "'")
+      .replace(/[\u201c\u201d]/g, '"')
+      .replace(/\s+/g, ' ')
+      .trim();
+  }
+  function dot(s) { return s ? String(s).replace(/-/g, '.') : ''; }
+  function addMonths(t, n) {
+    if (!t) return null;
+    var y = t.getFullYear(), m = t.getMonth() + n, d = t.getDate();
+    var last = new Date(y, m + 1, 0).getDate();
+    if (d > last) d = last;
+    return new Date(y, m, d);
+  }
+  function indLabel(k) {
+    if (k === 'all') return '전체 비교';
+    return (TSV.INDUSTRY[k] || TSV.INDUSTRY.bus).label;
+  }
+
+  /* ----------------------------------------------------------------
+     날짜
+     ---------------------------------------------------------------- */
+  function findDates(t) {
+    var out = [], m;
+    var re1 = /(\d{2,4})\s*[.\-\/]\s*(\d{1,2})\s*[.\-\/]\s*(\d{1,2})\.?/g;
+    while ((m = re1.exec(t))) {
+      var y = +m[1];
+      if (String(m[1]).length === 2) y += (y < 50 ? 2000 : 1900);
+      pushDate(out, m.index, m[0], y, +m[2], +m[3]);
+    }
+    var re2 = /(\d{4})\s*년\s*(\d{1,2})\s*월\s*(\d{1,2})\s*일?/g;
+    while ((m = re2.exec(t))) {
+      pushDate(out, m.index, m[0], +m[1], +m[2], +m[3]);
+    }
+    out.sort(function (a, b) { return a.idx - b.idx; });
+    var seen = {}, uniq = [];
+    out.forEach(function (d) {
+      if (seen[d.idx]) return;
+      seen[d.idx] = 1; uniq.push(d);
+    });
+    return uniq;
+  }
+  function pushDate(arr, idx, raw, y, mo, d) {
+    if (!(y >= 1950 && y <= 2100) || !(mo >= 1 && mo <= 12) || !(d >= 1 && d <= 31)) return;
+    var dt = new Date(y, mo - 1, d);
+    if (dt.getFullYear() !== y || dt.getMonth() !== mo - 1 || dt.getDate() !== d) return;
+    arr.push({ idx: idx, raw: raw, iso: U.iso(dt), y: y, mo: mo, d: d });
+  }
+  function dateRole(t, idx, len) {
+    var preStart = Math.max(0, idx - 16);
+    var pre = t.slice(preStart, idx);
+    var post = t.slice(idx + len, idx + len + 16);
+    var cands = [];
+    function scan(str, base) {
+      ROLES.forEach(function (r) {
+        var m = r.re.exec(str);
+        if (!m) return;
+        var at = base + m.index;
+        cands.push({ role: r.role, dist: Math.abs(at - idx), pri: r.pri });
+      });
+    }
+    scan(pre, preStart);
+    scan(post, idx + len);
+    if (!cands.length) return null;
+    cands.sort(function (a, b) { return (a.dist - b.dist) || (a.pri - b.pri); });
+    return cands[0].role;
+  }
+
+  /* ----------------------------------------------------------------
+     형량·처분
+     ---------------------------------------------------------------- */
+  function parseSentence(t) {
+    var s = { type: null, prisonY: 0, prisonM: 0, probYears: 0, fine: 0, text: '' };
+    var m;
+
+    if ((m = /집행\s*유예\s*(\d{1,2})\s*년/.exec(t))) { s.type = 'probation'; s.probYears = +m[1]; }
+    else if (/집행\s*유예/.test(t)) { s.type = 'probation'; s.probYears = 2; }
+
+    if ((m = /(?:징역|금고)\s*(\d{1,2})\s*년\s*(\d{1,2})?\s*개월?/.exec(t))) {
+      s.prisonY = +m[1]; s.prisonM = m[2] ? +m[2] : 0;
+      if (s.type !== 'probation') s.type = 'prison';
+    } else if ((m = /(?:징역|금고)\s*(\d{1,2})\s*개월/.exec(t))) {
+      s.prisonM = +m[1];
+      if (s.type !== 'probation') s.type = 'prison';
+    } else if (/징역|금고/.test(t)) {
+      if (s.type !== 'probation') s.type = 'prison';
+    }
+
+    if ((m = /벌금\s*([\d,]{1,12})\s*만?\s*원?/.exec(t))) {
+      s.fine = parseInt(String(m[1]).replace(/,/g, ''), 10) || 0;
+      if (!s.type) s.type = 'fine';
+    } else if (/벌금\s*형|벌금형/.test(t) && !s.type) {
+      s.type = 'fine';
+    }
+
+    if (!s.type) {
+      if ((m = /(\d{1,2})\s*년\s*(\d{1,2})\s*개월/.exec(t))) { s.prisonY = +m[1]; s.prisonM = +m[2]; s.type = 'prison'; }
+    }
+
+    if (/(기소\s*유예|혐의\s*없음|무죄|불기소|선고\s*유예)/.test(t)) { s.type = 'none'; s.probYears = 0; }
+
+    var parts = [];
+    if (s.type === 'prison' || s.prisonY || s.prisonM) {
+      var term = '징역 ';
+      if (s.prisonY) term += s.prisonY + '년 ';
+      if (s.prisonM) term += s.prisonM + '개월';
+      if (s.prisonY || s.prisonM) parts.push(term.trim());
+    }
+    if (s.type === 'probation') parts.push('집행유예 ' + (s.probYears || 2) + '년');
+    if (s.type === 'fine') parts.push(s.fine ? ('벌금 ' + s.fine.toLocaleString() + '만원') : '벌금형');
+    if (s.type === 'none') parts.push('기소유예·불기소');
+    s.text = parts.join(' · ');
+    return s;
+  }
+
+  function parseDisp(t) {
+    var d = { kind: null, months: 0 };
+    var cancel = /(면허\s*취소|면허취소|운전면허\s*취소|취소\s*처분|취소됨|취소)/.test(t);
+    var suspend = /(면허\s*정지|면허정지|운전면허\s*정지|정지\s*처분|정지)/.test(t);
+    if (cancel) d.kind = 'cancel';
+    else if (suspend) d.kind = 'suspend';
+    var m = /(?:면허\s*)?정지[^0-9]{0,12}(\d{1,2})\s*(?:개월|달)/.exec(t) ||
+            /(\d{1,2})\s*(?:개월|달)[^0-9]{0,12}(?:면허\s*)?정지/.exec(t);
+    if (m) d.months = +m[1];
+    return d;
+  }
+
+  function detectIndustry(t) {
+    if (/(전체\s*(?:비교|업종)|비교\s*(?:판정|해)|3\s*개\s*업종|모든\s*업종|셋\s*다|세\s*업종)/.test(t)) return { key: 'all', word: '전체 비교' };
+    if (/(버스|노선\s*버스|전세\s*버스|특수\s*여객)/.test(t)) return { key: 'bus', word: '버스' };
+    if (/(택시|개인\s*택시|법인\s*택시)/.test(t)) return { key: 'taxi', word: '택시' };
+    if (/(화물|트럭|택배|용달|화물차)/.test(t)) return { key: 'truck', word: '화물' };
+    return { key: null, word: '' };
+  }
+
+  /* ----------------------------------------------------------------
+     파싱 본체
+     ---------------------------------------------------------------- */
+  function parse(text, opts) {
+    opts = opts || {};
+    var today = opts.today || U.todayISO();
+    var out = {
+      text: '', today: today, empty: true,
+      industry: null, industryWord: '', parcel: false, licenseStatus: null,
+      sentence: null, disp: null, hits: {},
+      cases: [], keywords: [], dates: [], notes: [], checks: [],
+      conditionals: [], unmatched: []
+    };
+    var t = norm(text);
+    out.text = t;
+    if (!t) return out;
+    out.empty = false;
+
+    var ind = detectIndustry(t);
+    out.industry = ind.key;
+    out.industryWord = ind.word;
+    out.parcel = /택배/.test(t);
+
+    if (/(현재|지금)[^.]{0,10}면허[^.]{0,6}(정지|취소)/.test(t) || /면허\s*(정지|취소)\s*(중|상태)/.test(t)) {
+      out.licenseStatus = /취소/.test(t) ? 'revoked' : 'suspended';
+    }
+
+    var sent = parseSentence(t);
+    var disp = parseDisp(t);
+    out.sentence = sent;
+    out.disp = disp;
+
+    var hits = {};
+    CRIME_RULES.forEach(function (r) {
+      var m = r.re.exec(t);
+      if (m) hits[r.key] = { pos: m.index, word: m[0] };
+    });
+    out.hits = hits;
+    var kws = [];
+    CRIME_RULES.forEach(function (r) { if (hits[r.key]) kws.push(hits[r.key].word); });
+    out.keywords = kws;
+
+    var cases = out.cases;
+    var hasSentence = sent.type === 'prison' || sent.type === 'probation';
+
+    function mk(type, pos, label, extra) {
+      var tp = TSV.TYPE[type];
+      if (tp && tp.sentence) {
+        if (sent.type === 'none') return null;
+        if (sent.type === 'fine') { type = 'fine_only'; tp = TSV.TYPE[type]; }
+      }
+      var c = { _k: 'c' + cases.length, _pos: pos == null ? 0 : pos, _label: label, type: type };
+      if (extra) { for (var k in extra) if (extra.hasOwnProperty(k)) c[k] = extra[k]; }
+      var t2 = TSV.TYPE[type];
+      if (t2 && t2.sentence) {
+        c.sentence = c.sentence || 'prison';
+        c.probYears = c.probYears || 2;
+        if (sent.type === 'probation') { c.sentence = 'probation'; c.probYears = sent.probYears || 2; }
+        if (sent.type === 'prison') { c.sentence = 'prison'; }
+      }
+      if (t2 && t2.scope && !c.scope) c.scope = 'child';
+      cases.push(c);
+      return c;
+    }
+
+    /* --- ① 뺑소니·도주 --- */
+    if (hits.hit_run) {
+      mk('hit_and_run', hits.hit_run.pos, '사고 후 미조치(도주)');
+      if (disp.kind === 'suspend') {
+        out.checks.push({ tag: '처분 확인', label: '도주·미조치 정지', text: '사고 후 미조치·도주는 면허 취소(도로교통법 제93조 제1항 제6호) 사유입니다. 정지로 처리되었다면 처분 내용을 운전경력증명서로 확인해 주십시오.' });
+      }
+      if (hasSentence || /(특가법|도주\s*차량)/.test(t)) {
+        out.notes.push({ tag: '특가법 도주차량', label: '금고 이상 형', text: '도주차량(특가법 제5조의3)은 특정강력범죄법 제2조 제1항에 열거된 죄가 아니어서 여객법 제24조 제3항 제1호의 2년 결격은 적용되지 않습니다. 다만 판결문에 위험운전치사상 등 다른 죄가 병합되었는지 확인하십시오.' });
+      }
+    }
+
+    /* --- ② 보복운전 --- */
+    if (hits.retaliatory) {
+      if (hasSentence) {
+        mk('other_felony', hits.retaliatory.pos, '보복운전 금고 이상(법조 확인)');
+        out.notes.push({ tag: '보복운전 처벌법조', label: '판결문 확인', text: '보복운전은 특가법 제5조의9(보복범죄) 또는 형법 제258조의2·제261조로 처벌됩니다. 특가법 제5조의9 위반이면 여객법 제24조 제3항 제1호의 2년 결격 대상이고, 형법 제258조의2·제261조 단독이면 특강법 제2조 열거죄가 아니어서 2년 결격이 아닙니다. 판결문 「법령의 적용」으로 확인해 주십시오.' });
+      } else {
+        mk('retaliatory_suspend', hits.retaliatory.pos, '보복운전 면허정지', { _months: disp.months || 0 });
+        if (disp.kind === 'cancel') {
+          out.checks.push({ tag: '취소 사유', label: '보복운전 취소', text: '보복운전은 도로교통법 제93조 제1항 제10호의2에 따른 정지 처분 사유입니다. 취소 처분이 있었다면 음주·무면허 등 다른 사유가 함께 있었는지 운전경력증명서로 확인하십시오.' });
+        }
+      }
+    }
+
+    /* --- ③ 난폭운전·공동위험 --- */
+    if (hits.reckless) {
+      if (hasSentence) {
+        mk('other_felony', hits.reckless.pos, '난폭운전 금고 이상(법조 확인)');
+      } else if (disp.kind === 'suspend') {
+        out.notes.push({ tag: '난폭운전', label: '정지 처분', text: '난폭운전·공동위험행위는 취소 처분(도로교통법 제93조 제1항 제5호·제5호의2) 사유입니다. 정지 처분만 받았다면 여객법 제24조 제3항 제4호 나목(취소 3년)에는 해당하지 않습니다. 취소 여부를 운전경력증명서로 확인하십시오.' });
+      } else {
+        mk('reckless_cancel', hits.reckless.pos, '난폭운전·공동위험 면허취소');
+      }
+    }
+
+    /* --- ④ 무면허·정지 중 운전 --- */
+    if (hits.unlicensed) {
+      mk('unlicensed_drive', hits.unlicensed.pos, '무면허·정지 중 운전');
+      if (!hasSentence && sent.type !== 'fine') {
+        out.checks.push({ tag: '형 확정 확인', label: '무면허 운전 형', text: '무면허·정지 중 운전은 벌금형 이상이 확정되어야 5년 결격입니다(여객법 제24조 제3항 제3호 나목). 형의 종류와 확정일을 확인해 주십시오.' });
+      }
+    }
+
+    /* --- ⑤ 음주운전 --- */
+    if (hits.drunk) {
+      var forceCancel = /측정\s*거부/.test(t);
+      if (disp.kind === 'suspend') {
+        mk('drunken_suspend', hits.drunk.pos, '음주운전 면허정지', { _months: disp.months || 0 });
+        if (forceCancel) {
+          out.checks.push({ tag: '처분 확인', label: '음주측정거부', text: '음주측정 요구 불응은 원칙적으로 면허 취소(도로교통법 제93조 제1항 제3호의2) 사유입니다. 실제 처분이 정지였다면 처분서·운전경력증명서로 확인해 주십시오. 정지로 판정한 경우 결격은 처분일부터 3년입니다.' });
+        }
+      } else {
+        mk('drunken_cancel', hits.drunk.pos, '음주운전 면허취소');
+        if (forceCancel && !disp.kind) {
+          out.notes.push({ tag: '음주측정거부', label: '취소 사유', text: '음주측정 요구 불응은 도로교통법 제93조 제1항 제3호의2에 따른 면허 취소 사유입니다. 정지가 아니라 취소 처분인지 확인해 주십시오.' });
+        }
+        if (hasSentence) {
+          out.notes.push({ tag: '음주운전 형', label: '특강법 아님', text: '음주운전으로 금고 이상의 형이 확정되어도 음주운전죄는 특정강력범죄법 제2조·특가법 열거죄가 아니어서 2년 결격은 적용되지 않습니다. 실제 결격은 면허취소일 기준 5년(음주정지라면 처분일 기준 3년)입니다.' });
+        }
+        if (!disp.kind && hasSentence) {
+          out.checks.push({ tag: '면허취소일 확인', label: '음주운전 처분', text: '형 확정만으로는 결격기간이 정해지지 않습니다. 운전경력증명서로 음주운전 면허취소일을 확인해 주십시오.' });
+        }
+      }
+    }
+
+    /* --- ⑥ 약물운전 --- */
+    if (hits.drug_drive) {
+      mk('drug_drive_cancel', hits.drug_drive.pos, '약물운전 면허취소');
+    }
+
+    /* --- ⑦ 성범죄 --- */
+    if (hits.sexual) {
+      var scope = /(아청법|아동|청소년|미성년)/.test(t) ? 'child' : 'adult';
+      var strongFlag = /(흉기|합동|치상|상해|2\s*회|두\s*번|재범|살인)/.test(t);
+      var sc = mk('sexual_offense', hits.sexual.pos, (scope === 'child' ? '아청법 ' : '성폭력 ') + '성범죄', { scope: scope, strongFlag: strongFlag });
+      if (sc) {
+        out.conditionals.push({ key: sc._k, text: '특강법 제2조 해당 시 결격 2년 필요' });
+        if (strongFlag) out.notes.push({ tag: '특강법 제2조', label: '가중요건 감지', text: '흉기 휴대·2인 이상 합동, 강간 등 상해·치상, 성범죄 2회 이상 실형 후 재범은 특정강력범죄(특강법 제2조 제1항 제3호·제4호)에 해당하여 버스·화물도 2년 결격입니다. 이 요건이 아니면 버스·화물은 결격이 아니고 택시만 20년입니다.' });
+      }
+    }
+
+    /* --- ⑧ 마약류 --- */
+    if (hits.drug && !hits.drug_drive) {
+      mk('drug', hits.drug.pos, '마약류 범죄');
+    }
+
+    /* --- ⑨ 특정강력·특가법 --- */
+    if (hits.strong) {
+      var otherViolent = /(살인|강도|약취|유인|방화|조직폭력|폭력행위|상습)/.test(t);
+      var generic = /(특가법|특강법|특정강력)/.test(t);
+      if (otherViolent || (generic && !hits.sexual && !hits.hit_run && !hits.retaliatory && !hits.reckless)) {
+        mk('strong_felony', hits.strong.pos, '특정강력·특가법 범죄');
+      }
+    }
+
+    /* --- ⑩ 재산범죄 --- */
+    if (hits.property && !hits.strong) {
+      mk('other_felony', hits.property.pos, '재산범죄(절도·사기 등)');
+      if (out.parcel || /택배/.test(t)) {
+        out.notes.push({ tag: '택배 운전업무', label: '화물법 제9조의2', text: '택배서비스사업의 운전업무는 자격과 별개로 제한됩니다. 절도·사기 등 재산범죄 전력이 있으면 화물법 제9조의2에 따라 최대 20년 종사할 수 없습니다.' });
+      }
+    }
+
+    /* --- ⑪ 자격취소 --- */
+    if (hits.qual_cancel) {
+      mk('qual_cancel', hits.qual_cancel.pos, '운전자격 취소');
+    }
+
+    /* --- ⑫ 대형사고 --- */
+    if (hits.mass) {
+      mk('mass_casualty', hits.mass.pos, '대형 사고 면허취소');
+    }
+
+    if (!cases.length && (disp.kind || hasSentence || sent.type === 'fine')) {
+      out.checks.push({ tag: '사유 불명', label: '사유 확인', text: '처분·형량은 읽었지만 사유(죄명)를 확인하지 못했습니다. 음주운전·무면허·뺑소니·성범죄 등 사유를 함께 적어 주십시오.' });
+    }
+    if (!cases.length && !disp.kind && !sent.type) {
+      out.unmatched.push('사유를 인식하지 못했습니다.');
+      out.checks.push({ tag: '입력 확인', label: '사유 미인식', text: '입력한 문장에서 사유·처분·날짜를 찾지 못했습니다. 예: 「음주운전 면허취소 2021.9.10」처럼 사유와 처분, 날짜를 함께 적어 주십시오.' });
+    }
+
+    /* --- 날짜 배치 --- */
+    var dates = findDates(t);
+    dates.forEach(function (d) { d.role = dateRole(t, d.idx, d.raw.length); });
+    out.dates = dates.map(function (d) { return { iso: d.iso, raw: d.raw, role: d.role }; });
+
+    dates.forEach(function (d) {
+      if (!cases.length) return;
+      var best = null, bd = Infinity;
+      cases.forEach(function (c) {
+        var dist = Math.abs((c._pos || 0) - d.idx);
+        if (dist < bd) { bd = dist; best = c; }
+      });
+      if (best) placeDate(best, d);
+    });
+
+    function placeDate(c, d) {
+      var tp = TSV.TYPE[c.type] || {};
+      if (tp.sentence) {
+        if (d.role === 'end') { if (!c.endDate) c.endDate = d.iso; return; }
+        if (d.role === 'conf') { if (!c.confDate) c.confDate = d.iso; return; }
+        if (!c.endDate) c.endDate = d.iso; else if (!c.confDate) c.confDate = d.iso;
+        return;
+      }
+      if (tp.conv && d.role === 'conf') { if (!c.convDate) c.convDate = d.iso; else if (!c.date) c.date = d.iso; return; }
+      if (!c.date) c.date = d.iso;
+    }
+
+    return out;
+  }
+
+  /* ----------------------------------------------------------------
+     사건 확정 — 덮어쓰기(override)·삭제 반영
+     ---------------------------------------------------------------- */
+  function resolve(parsed, opt) {
+    opt = opt || {};
+    var ov = opt.ov || {}, removed = opt.removed || {};
+    var industry = (opt.industry && opt.industry !== 'all') ? opt.industry : (parsed.industry || 'bus');
+    var today = opt.today || parsed.today || U.todayISO();
+    var cases = [];
+
+    (parsed.cases || []).forEach(function (c) {
+      if (removed[c._k]) return;
+      var o = {};
+      for (var k in c) if (k !== '_pos' && c.hasOwnProperty(k)) o[k] = c[k];
+      if (o.type === 'qual_cancel') o.qualType = o.qualType || industry;
+
+      Object.keys(ov).forEach(function (key) {
+        var i = key.indexOf(':');
+        if (i < 0) return;
+        if (key.slice(0, i) !== c._k) return;
+        var f = key.slice(i + 1), v = ov[key];
+        if (v === '' || v === null || v === undefined) return;
+        if (f === 'type') {
+          o.type = v;
+          var tp = TSV.TYPE[v];
+          if (tp && tp.sentence) { o.sentence = o.sentence || 'prison'; o.probYears = o.probYears || 2; }
+        } else if (f === 'sentence') {
+          o.sentence = v;
+          if (v === 'probation') o.probYears = o.probYears || 2;
+        } else if (f === 'strongFlag') {
+          o.strongFlag = (v === true || v === 'true');
+        } else if (f === 'scope') {
+          o.scope = v;
+        } else {
+          o[f] = v;
+        }
+      });
+
+      if (o.type === 'retaliatory_suspend' && o.date && o._months) {
+        o.endDate = U.iso(addMonths(U.parseISO(o.date), o._months));
+      }
+      if (o.type === 'qual_cancel' && o.qualType === 'bus' && industry === 'truck') o.qualType = 'truck';
+      cases.push(o);
+    });
+
+    /* 누락된 핵심 사실 */
+    var missing = [];
+    cases.forEach(function (c) {
+      var tp = TSV.TYPE[c.type];
+      if (!tp) return;
+      if (tp.sentence) {
+        var isProb = c.sentence === 'probation';
+        var field = isProb ? 'confDate' : 'endDate';
+        if (!U.parseISO(c[field])) {
+          var m = {
+            key: c._k + ':' + field, field: field, caseKey: c._k,
+            caseLabel: c._label || tp.short,
+            fieldLabel: isProb ? '형 확정일' : '출소일',
+            years: isProb ? (c.probYears || 2) : 2,
+            why: isProb
+              ? '집행유예는 형이 확정된 날부터 유예기간이 흐릅니다. 판결문의 형 확정일을 입력해 주십시오.'
+              : '실형은 집행이 끝나거나 면제된 날부터 결격기간이 흐릅니다. 출소증명원·형집행종료확인서의 날짜를 입력해 주십시오.',
+            type: 'date', value: ''
+          };
+          if (!isProb && c.confDate && (parsed.sentence && (parsed.sentence.prisonY || parsed.sentence.prisonM))) {
+            var est = addMonths(U.parseISO(c.confDate), (parsed.sentence.prisonY || 0) * 12 + (parsed.sentence.prisonM || 0));
+            m.suggest = U.iso(est);
+            m.suggestLabel = '형 확정일 + 형기 추정';
+          }
+          missing.push(m);
+        }
+      } else if (!U.parseISO(c.date)) {
+        var yrs = YEARS_BY_TYPE[c.type];
+        if (c.type === 'qual_cancel') yrs = (industry === 'truck' ? 2 : 1);
+        if (typeof yrs !== 'number') yrs = 0;
+        var mm = {
+          key: c._k + ':date', field: 'date', caseKey: c._k,
+          caseLabel: c._label || tp.short,
+          fieldLabel: tp.dateLabel || '처분일',
+          years: yrs, type: 'date', value: '',
+          why: whyForDate(c.type, tp)
+        };
+        if (c.type === 'drunken_cancel' && c.convDate && yrs) {
+          var probEnd = U.iso(U.addYears(U.parseISO(c.convDate), (parsed.sentence && parsed.sentence.type === 'probation') ? (c.probYears || 2) : 2));
+          mm.why = '형 확정일 ' + dot(c.convDate) + ' 기준 집행유예 기간은 ' + dot(probEnd) + '에 끝났습니다. 다만 음주운전 결격은 형 확정일이 아니라 면허취소일 기준 5년이므로, 운전경력증명서상 면허취소일을 확인해야 최종 판정됩니다.';
+        }
+        missing.push(mm);
+      }
+    });
+
+    missing.forEach(function (m) {
+      if (!m.years) return;
+      var th = U.iso(U.addYears(U.parseISO(today), -m.years));
+      m.threshold = th;
+      m.thresholdLabel = m.fieldLabel + '이 ' + dot(th) + ' 이전이면 결격 ' + m.years + '년이 지나 응시할 수 있습니다.';
+    });
+
+    /* 처분 종류가 불명확한 음주 사건 — 선택 보완 */
+    cases.forEach(function (c) {
+      if (c.type === 'drunken_cancel' && c._unknownDisp) {
+        missing.push({
+          key: c._k + ':type', field: 'type', caseType: 'select', caseKey: c._k,
+          caseLabel: c._label, fieldLabel: '처분 종류', years: 0, type: 'select',
+          options: [['drunken_cancel', '면허취소(5년)'], ['drunken_suspend', '면허정지(3년)']],
+          why: '음주운전은 취소면 5년, 정지면 3년입니다. 처분 종류에 따라 결격기간이 달라집니다.'
+        });
+      }
+      if (TSV.TYPE[c.type] && TSV.TYPE[c.type].scope && c.strongFlag === undefined) {
+        c.strongFlag = false;
+      }
+    });
+
+    /* 특강법 해당 여부 — 성범죄는 직접 켜고 끌 수 있게 */
+    cases.forEach(function (c) {
+      if (c.type === 'sexual_offense') {
+        var on = !!c.strongFlag;
+        missing.push({
+          key: c._k + ':strongFlag', field: 'strongFlag', caseType: 'toggle', caseKey: c._k,
+          caseLabel: c._label, fieldLabel: '특정강력범죄 해당', type: 'toggle', years: 0,
+          checked: on,
+          why: on
+            ? '특강법 제2조 제1항 제3호·제4호(흉기·2인 이상 합동, 강간 등 상해·치상, 성범죄 2회 이상 실형 후 재범)에 해당한다고 보고 판정했습니다. 해당하지 않으면 스위치를 끄면 버스·화물은 결격이 아닙니다.'
+            : '아청법 강간·강제추행 단독은 특강법 제2조 제1항 열거죄가 아니어서 버스·화물은 결격이 아니고 택시만 20년입니다. 흉기·합동·상해·치상·재범이면 켜 주십시오(버스·화물도 2년).'
+        });
+      }
+    });
+
+    /* 사실관계 요약 */
+    var facts = [];
+    facts.push({ k: '업종', v: indLabel(industry) });
+    cases.forEach(function (c) {
+      var tp = TSV.TYPE[c.type] || {};
+      facts.push({ k: '사유', v: (c._label || tp.short || '처분') });
+      if (tp.sentence) {
+        facts.push({ k: '형', v: c.sentence === 'probation' ? ('집행유예 ' + (c.probYears || 2) + '년') : ('실형' + (parsed.sentence && parsed.sentence.prisonY ? ' (징역 ' + parsed.sentence.prisonY + '년' + (parsed.sentence.prisonM ? ' ' + parsed.sentence.prisonM + '개월' : '') + ')' : '')) });
+        facts.push({ k: '형 확정일', v: c.confDate ? dot(c.confDate) : '미확인', miss: !c.confDate });
+        if (c.sentence !== 'probation') facts.push({ k: '집행종료일', v: c.endDate ? dot(c.endDate) : '미확인', miss: !c.endDate });
+      } else {
+        facts.push({ k: tp.dateLabel || '처분일', v: c.date ? dot(c.date) : '미확인', miss: !c.date });
+        if (c.convDate) facts.push({ k: '형 확정일', v: dot(c.convDate) });
+      }
+    });
+    if (parsed.disp && parsed.disp.months) facts.push({ k: '정지기간', v: parsed.disp.months + '개월' });
+
+    /* 보완 입력으로 해소된 확인 항목은 내린다 */
+    var checks = (parsed.checks || []).filter(function (c) {
+      if (c.tag === '사유 불명') return cases.length === 0;
+      if (c.tag === '면허취소일 확인') {
+        return cases.some(function (x) { return (x.type === 'drunken_cancel' || x.type === 'drug_drive_cancel') && !U.parseISO(x.date); });
+      }
+      if (c.tag === '형 확정 확인') {
+        return cases.some(function (x) { return x.type === 'unlicensed_drive' && !U.parseISO(x.date); });
+      }
+      return true;
+    });
+
+    return {
+      cases: cases, missing: missing, facts: facts,
+      keywords: parsed.keywords || [], notes: parsed.notes || [],
+      checks: checks, conditionals: parsed.conditionals || [],
+      unmatched: parsed.unmatched || [], dates: parsed.dates || [],
+      industry: parsed.industry, industryWord: parsed.industryWord,
+      parcel: parsed.parcel, licenseStatus: parsed.licenseStatus,
+      sentence: parsed.sentence, disp: parsed.disp, empty: parsed.empty
+    };
+  }
+
+  function whyForDate(type, tp) {
+    switch (type) {
+      case 'drunken_cancel':
+        return '음주운전 결격은 형 확정일이 아니라 운전경력증명서상 면허취소일부터 5년입니다.';
+      case 'drug_drive_cancel':
+        return '약물운전 결격은 면허취소일부터 5년입니다.';
+      case 'drunken_suspend':
+        return '음주로 인한 정지처분은 정지 시작일(처분일)부터 3년 결격입니다.';
+      case 'unlicensed_drive':
+        return '무면허·정지 중 운전은 벌금형 이상이 확정된 날부터 5년입니다.';
+      case 'reckless_cancel':
+        return '난폭운전·공동위험행위로 인한 취소는 취소일부터 3년입니다.';
+      case 'hit_and_run':
+        return '사고 후 미조치로 인한 취소는 결격사유가 아니지만, 취소 여부와 날짜를 확인해야 다른 사유가 드러납니다.';
+      case 'retaliatory_suspend':
+        return '보복운전 정지처분은 결격사유가 아닙니다. 정지처분일과 종료일을 확인해 두면 안내문에 정확히 쓸 수 있습니다.';
+      default:
+        return (tp && tp.dateLabel ? tp.dateLabel : '처분일') + '을 입력하면 결격기간을 계산합니다.';
+    }
+  }
+
+  /* ----------------------------------------------------------------
+     판정 머리글 — "시험응시 결격 · 결격 5년 필요"
+     ---------------------------------------------------------------- */
+  function headline(res, r0) {
+    r0 = r0 || {};
+    var o = { state: 'chk', badge: '', main: '', basis: '', from: '', fromLabel: '' };
+
+    if (res.verdict === 'available') {
+      o.state = 'ok';
+      o.badge = '시험응시 가능';
+      o.main = '시험응시 가능';
+      var ex = (res.expiredBlocks || [])[0];
+      var cl = (res.clears || []).filter(function (x) { return x.m === 3; })[0];
+      o.basis = ex
+        ? ('결격 ' + (ex.years ? ex.years + '년' : '기간') + ' 경과 — ' + (ex.label || '') + ' ' + dot(ex.release) + ' 만료')
+        : (cl ? ((cl.label || '해당 사유') + ' — ' + (cl.tag || '결격 아님')) : '결격사유에 해당하는 항목이 없습니다.');
+      return o;
+    }
+
+    if (res.verdict === 'unavailable') {
+      o.state = 'out';
+      var act = (res.activeBlocks || []).slice();
+      var dated = act.filter(function (x) { return !!x.release; });
+      dated.sort(function (a, b) { return a.release < b.release ? 1 : -1; });
+      var undated = act.filter(function (x) { return !x.release; })[0];
+      var b = dated[0] || null;
+      var suspCheck = (res.checks || []).filter(function (c) { return /정지 종료일|면허 정지/.test((c.tag || '') + (c.label || '')); })[0];
+      var need = '';
+      if (suspCheck && (!b || b.release > res.examDate)) {
+        need = '면허정지 기간 중';
+      } else if (undated) {
+        need = /정지/.test(undated.label || '') ? '면허정지 기간 중' : '면허 재취득 필요';
+      } else if (b && b.years) {
+        need = '결격 ' + b.years + '년 필요';
+      } else if (b) {
+        need = /정지/.test(b.label || '') ? '면허정지 기간 중' : '결격기간 중';
+      }
+      o.main = '시험응시 결격' + (need ? ' · ' + need : '');
+      o.badge = o.main;
+      if (suspCheck && need === '면허정지 기간 중') {
+        o.fromLabel = '정지가 끝난 뒤 응시 가능 (정지 종료일 확인 필요)';
+      } else if (undated) {
+        o.fromLabel = '면허 정지·취소가 끝난 뒤 응시 가능';
+      } else if (res.possibleFrom) {
+        o.from = res.possibleFrom;
+        o.fromLabel = '<b>' + dot(res.possibleFrom) + '</b>부터 응시 가능';
+      }
+      o.basis = b ? ('근거 ' + (b.tag || '') + (b.basis ? ' · ' + b.basis : '')) : (undated ? undated.tag : '');
+      return o;
+    }
+
+    var miss = (r0.missing || []).filter(function (m) { return m.years; })[0];
+    var cond = (r0.conditionals || [])[0];
+    if (miss) o.main = '확인 필요 (' + miss.fieldLabel + ' 기준 ' + miss.years + '년)';
+    else if (cond) o.main = '조건부 (' + cond.text + ')';
+    else {
+      var c0 = (res.checks || [])[0];
+      o.main = '확인 필요' + (c0 && c0.tag ? ' (' + c0.tag + ')' : '');
+    }
+    o.badge = o.main;
+    if (miss) {
+      o.basis = miss.caseLabel + '의 ' + miss.fieldLabel + '이 입력되지 않았습니다.' + (cond ? ' — ' + cond.text : '');
+      if (miss.suggest && miss.years) {
+        var rel = U.iso(U.addYears(U.parseISO(miss.suggest), miss.years));
+        o.from = rel;
+        o.fromLabel = rel > res.examDate
+          ? '<b>' + dot(rel) + '</b>부터 응시 가능 (추정 출소일 ' + dot(miss.suggest) + ' 기준)'
+          : '추정 출소일 기준 결격기간은 지났습니다 (' + dot(rel) + ' 만료) — 출소일 확인 시 확정';
+      } else if (miss.threshold) {
+        o.from = miss.threshold;
+        o.fromLabel = '<b>' + dot(miss.threshold) + '</b> 이전이면 응시 가능';
+      } else if (res.possibleFrom) {
+        o.from = res.possibleFrom;
+        o.fromLabel = '<b>' + dot(res.possibleFrom) + '</b> 이후 응시 가능 (추정)';
+      }
+    } else {
+      o.basis = ((res.checks || [])[0] || {}).text || '';
+      if (res.possibleFrom) {
+        o.from = res.possibleFrom;
+        o.fromLabel = '<b>' + dot(res.possibleFrom) + '</b> 이후 응시 가능 (추정)';
+      }
+    }
+    return o;
+  }
+
+  /* ----------------------------------------------------------------
+     업종별 결격기간 이름 — 날짜 미확인 상태에서도 기간을 보여 준다
+     ---------------------------------------------------------------- */
+  function probeYears(cases, industry, examDate) {
+    var ind = (industry === 'all' || !industry) ? 'bus' : industry;
+    var probe = (cases || []).map(function (c) {
+      var o = {};
+      for (var k in c) if (c.hasOwnProperty(k)) o[k] = c[k];
+      var tp = TSV.TYPE[o.type] || {};
+      if (tp.sentence) {
+        if (!o.confDate) o.confDate = examDate;
+        if (o.sentence !== 'probation' && !o.endDate) o.endDate = examDate;
+      } else if (!o.date) {
+        o.date = examDate;
+      }
+      return o;
+    });
+    var res = TSV.evaluateAll({ industry: ind, examDate: examDate, cases: probe, license: { status: 'valid' } });
+    var yrs = 0;
+    (res.blocks || []).forEach(function (b) { if (b.years && b.years > yrs) yrs = b.years; });
+    return yrs || 0;
+  }
+
+  root.TSVP = {
+    EXAMPLES: EXAMPLES,
+    parse: parse,
+    resolve: resolve,
+    headline: headline,
+    probeYears: probeYears,
+    util: { norm: norm, dot: dot, addMonths: addMonths, findDates: findDates, parseSentence: parseSentence, parseDisp: parseDisp, detectIndustry: detectIndustry, indLabel: indLabel }
+  };
+
+})(typeof globalThis !== 'undefined' ? globalThis : this);
+
+</script>
+<script>
+/* =====================================================================
+   TS 결격사유 검증 데스크 — UI
+   ===================================================================== */
+(function () {
+  'use strict';
+
+  var U = TSV.util;
+  var $ = function (s, r) { return (r || document).querySelector(s); };
+  var $$ = function (s, r) { return Array.prototype.slice.call((r || document).querySelectorAll(s)); };
+  var esc = function (s) {
+    return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) {
+      return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c];
+    });
+  };
+
+  var KEY = 'tsv.state.v1';
+  var S = {
+    tab: 'wizard', step: 1,
+    industry: 'bus',
+    examDate: U.todayISO(),
+    license: { status: 'valid', suspendEnd: '' },
+    parcel: false,
+    docs: {},
+    cases: [],
+    seq: 1,
+    reason: '',
+    ov: {},
+    removed: {},
+    indTouched: false
+  };
+
+  /* ---------------- 저장 / 복원 ---------------- */
+  function save() { try { localStorage.setItem(KEY, JSON.stringify(S)); } catch (e) {} }
+  function load() {
+    try {
+      var raw = localStorage.getItem(KEY);
+      if (!raw) return;
+      var o = JSON.parse(raw);
+      if (!o || typeof o !== 'object') return;
+      if (o.industry && (TSV.INDUSTRY[o.industry] || o.industry === 'all')) S.industry = o.industry;
+      if (o.examDate && U.parseISO(o.examDate)) S.examDate = o.examDate;
+      if (o.license && o.license.status) S.license = { status: o.license.status, suspendEnd: o.license.suspendEnd || '' };
+      if (o.docs && typeof o.docs === 'object') S.docs = o.docs;
+      if (Array.isArray(o.cases)) S.cases = o.cases.filter(function (c) { return c && c.type && TSV.TYPE[c.type]; });
+      if (typeof o.reason === 'string') S.reason = o.reason;
+      if (o.ov && typeof o.ov === 'object') S.ov = o.ov;
+      if (o.removed && typeof o.removed === 'object') S.removed = o.removed;
+      S.parcel = !!o.parcel;
+      S.seq = Math.max(1, (o.seq | 0));
+      S.step = 1;
+      S.tab = 'wizard';
+    } catch (e) {}
+  }
+
+  /* ---------------- 상태 경로 ---------------- */
+  function setPath(path, val) {
+    var p = path.split('.'), o = S;
+    for (var i = 0; i < p.length - 1; i++) { if (!o[p[i]]) o[p[i]] = {}; o = o[p[i]]; }
+    o[p[p.length - 1]] = val;
+  }
+  function getCase(id) {
+    for (var i = 0; i < S.cases.length; i++) if (String(S.cases[i].id) === String(id)) return S.cases[i];
+    return null;
+  }
+  function newCase(type) {
+    S.seq++;
+    var c = { id: S.seq, type: type || 'drunken_cancel', manual: true };
+    applyDefaults(c);
+    return c;
+  }
+  function applyDefaults(c) {
+    var t = TSV.TYPE[c.type];
+    if (!t) return;
+    if (t.sentence) { c.sentence = c.sentence || 'prison'; c.probYears = c.probYears || 2; }
+    if (t.scope) { c.scope = c.scope || 'child'; }
+    if (t.qualType) { c.qualType = c.qualType || S.industry; }
+  }
+
+  /* ---------------- 평가 ---------------- */
+  var R = null;
+  function evaluate() {
+    var ctxp = parsedCtx();
+    R = TSV.evaluateAll({
+      industry: S.industry === 'all' ? 'bus' : S.industry,
+      examDate: S.examDate,
+      license: S.license,
+      parcel: S.parcel,
+      docs: S.docs,
+      cases: S.cases,
+      extraChecks: ctxp.checks || [],
+      extraNotes: ctxp.notes || []
+    });
+    R.ctxp = ctxp;
+    return R;
+  }
+
+  /* ---------------- 공통 조각 ---------------- */
+  function ico(level) {
+    if (level === 'block') return '<span style="color:var(--red);font-weight:800">✕</span>';
+    if (level === 'check') return '<span style="color:var(--amber);font-weight:800">!</span>';
+    if (level === 'clear') return '<span style="color:var(--green);font-weight:800">✓</span>';
+    return '<span style="color:var(--ink3);font-weight:800">·</span>';
+  }
+  function dateField(label, bind, val, hint) {
+    return '<div class="field"><span>' + esc(label) + '</span>' +
+      '<input type="date" data-bind="' + bind + '" value="' + esc(val || '') + '">' +
+      (hint ? '<span class="note" style="display:block;margin-top:4px">' + esc(hint) + '</span>' : '') +
+      '</div>';
+  }
+  function selectField(label, bind, opts, val) {
+    var h = '<div class="field"><span>' + esc(label) + '</span><select data-bind="' + bind + '">';
+    opts.forEach(function (o) {
+      h += '<option value="' + esc(o[0]) + '"' + (String(val) === String(o[0]) ? ' selected' : '') + '>' + esc(o[1]) + '</option>';
+    });
+    return h + '</select></div>';
+  }
+  function docNeeded(d) {
+    if (d.need === 'always') return true;
+    if (d.need === 'criminal') return S.cases.some(function (c) { var t = TSV.TYPE[c.type]; return t && t.sentence; });
+    if (d.need === 'prison') return S.cases.some(function (c) { var t = TSV.TYPE[c.type]; return t && t.sentence && c.sentence !== 'probation'; });
+    if (d.need === 'probation') return S.cases.some(function (c) { var t = TSV.TYPE[c.type]; return t && t.sentence && c.sentence === 'probation'; });
+    if (d.need === 'qualcancel') return S.cases.some(function (c) { return c.type === 'qual_cancel'; });
+    return false;
+  }
+
+  /* ===================================================================== */
+  /* STEP 1 — 검증 데스크 (사유 입력 → 즉시 판정)                            */
+  /* ===================================================================== */
+  var IND_CHOICES = [
+    { key: 'bus', label: '버스', icon: '🚌' },
+    { key: 'taxi', label: '택시', icon: '🚕' },
+    { key: 'truck', label: '화물', icon: '🚚' },
+    { key: 'all', label: '전체 비교', icon: '⚖️' }
+  ];
+  var ROLE_LABEL = { end: '출소·종료일', conf: '확정·선고일', cancel: '취소일', suspend: '정지일', event: '사건일' };
+  function dotDate(s) { return s ? String(s).replace(/-/g, '.') : ''; }
+
+  function vStep1() {
+    var h = '';
+    h += '<div class="card">';
+    h += '<div class="card-h"><span class="stepn">1</span><h2>발생 사유 입력</h2><span class="who">① 접수요원이 바로 읽습니다</span></div>';
+    h += '<div class="card-b">';
+
+    h += '<label class="lb">응시 업종 <span class="opt">사유에 업종이 있으면 자동으로 바뀝니다</span></label>';
+    h += '<div class="opts4">';
+    IND_CHOICES.forEach(function (o) {
+      h += '<button type="button" class="opt' + (S.industry === o.key ? ' is-on' : '') + '" data-act="industry" data-val="' + o.key + '">' +
+        '<span class="ic">' + o.icon + '</span><span class="nm">' + o.label + '</span></button>';
+    });
+    h += '</div>';
+
+    h += '<label class="lb">시험 예정일 <span class="opt">결격기간은 접수일이 아니라 시험일 기준</span></label>';
+    h += '<input type="date" data-bind="examDate" value="' + esc(S.examDate) + '">';
+
+    h += '<label class="lb">발생 사유 <span class="opt">메모하듯 적으면 바로 판정합니다</span></label>';
+    h += '<textarea id="reasonInput" rows="3" placeholder="예) 2021.12.15 확정 음주운전 징역 1년 집행유예 2년 / 보복운전으로 3개월 면허정지"></textarea>';
+    h += '<div class="arow"><button type="button" class="btn primary" data-act="analyze">즉시 분석</button>' +
+         '<button type="button" class="btn line" data-act="clearReason">지우기</button></div>';
+    h += '<p class="note" style="margin-top:7px">Enter로 분석, Shift+Enter는 줄바꿈입니다. 입력을 멈추면 잠시 뒤 자동으로 판정합니다.</p>';
+    h += '<p class="note" style="margin:10px 0 -4px">빠른 예시 — 누르면 그대로 분석합니다</p>';
+    h += '<div class="ex" id="exChips"></div>';
+    h += '<div id="parsePreview"></div>';
+    h += '</div></div>';
+    h += '<div id="deskResult"></div>';
+    h += '<details class="acc" id="accDetail"><summary>세부 조건 직접 조정 (선택) — 면허 상태 · 서류 · 사건</summary><div id="detailPanel"></div></details>';
+    return h;
+  }
+
+  function renderExampleChips() {
+    var box = $('#exChips');
+    if (!box) return;
+    box.innerHTML = TSVP.EXAMPLES.map(function (x) {
+      return '<button type="button" data-act="example" data-val="' + esc(x.text) + '">' + esc(x.label) + '</button>';
+    }).join('');
+  }
+
+  function updatePreview() {
+    var box = $('#parsePreview');
+    if (!box) return;
+    var q = (S.reason || '').trim();
+    if (!q) { box.innerHTML = ''; return; }
+    var p = TSVP.parse(S.reason, { today: S.examDate });
+    var chips = [];
+    if (p.industryWord) chips.push('<span class="chip c">업종 · ' + esc(p.industryWord) + '</span>');
+    (p.keywords || []).forEach(function (k) { chips.push('<span class="chip a">' + esc(k) + '</span>'); });
+    if (p.disp && p.disp.kind) {
+      chips.push('<span class="chip b">' + (p.disp.kind === 'cancel' ? '면허취소' : '면허정지' + (p.disp.months ? ' ' + p.disp.months + '개월' : '')) + '</span>');
+    }
+    if (p.sentence && p.sentence.text) chips.push('<span class="chip b">' + esc(p.sentence.text) + '</span>');
+    (p.dates || []).forEach(function (d) {
+      chips.push('<span class="chip">📅 ' + esc(dotDate(d.iso)) + (d.role ? ' · ' + esc(ROLE_LABEL[d.role] || '') : '') + '</span>');
+    });
+    if (!chips.length) {
+      box.innerHTML = '<div class="pv"><span class="k">인식</span><span>사유·처분·날짜를 읽는 중입니다.</span></div>';
+      return;
+    }
+    box.innerHTML = '<div class="pv"><span class="k">인식</span>' + chips.join('') + '</div>';
+  }
+
+  /* ---------------- 사유 → 판정 입력 ---------------- */
+  function parsedCtx() {
+    if (!S.reason || !S.reason.trim()) {
+      return { cases: S.cases, missing: [], facts: [], checks: [], notes: [], conditionals: [], keywords: [], empty: true };
+    }
+    var p = TSVP.parse(S.reason, { today: S.examDate });
+    var r0 = TSVP.resolve(p, { ov: S.ov, removed: S.removed, industry: S.industry, today: S.examDate });
+    r0._parsed = p;
+    return r0;
+  }
+
+  function evaluateWith(r0, ind) {
+    var manual = (S.cases || []).filter(function (c) { return c && c.manual; });
+    return TSV.evaluateAll({
+      industry: ind === 'all' ? 'bus' : ind,
+      examDate: S.examDate,
+      license: S.license,
+      parcel: S.parcel,
+      docs: S.docs,
+      cases: (r0.cases || []).concat(manual),
+      extraChecks: r0.checks,
+      extraNotes: r0.notes
+    });
+  }
+
+  function syncCases(r0) {
+    var manual = (S.cases || []).filter(function (c) { return c && c.manual; });
+    var list = (r0.cases || []).map(function (c) {
+      var o = {};
+      for (var k in c) if (c.hasOwnProperty(k) && k.charAt(0) !== '_') o[k] = c[k];
+      o._k = c._k; o._parsed = true;
+      return o;
+    });
+    list = list.concat(manual);
+    list.forEach(function (c) { if (!c.id) c.id = ++S.seq; });
+    S.cases = list;
+  }
+
+  function emptyDeskHTML() {
+    var h = '<div class="card"><div class="card-b">';
+    h += '<div class="empty" style="border-style:solid;background:#f8faff">' +
+      '<b>발생 사유를 한 줄 적어 주세요</b>' +
+      '「음주운전 면허취소 2021.9.10」처럼 사유·처분·날짜를 함께 적으면 바로 판정합니다.</div>';
+    h += '<p class="note" style="margin-top:12px">읽어 내는 것 — 사유(보복운전·음주·무면허·땡소니·성범죄·마약·특강법 등), 처분(면허정지·취소), 형량(징역·집행유예·벌금), 날짜(확정·출소·취소), 업종(버스·택시·화물).</p>';
+    h += '</div></div>';
+    return h;
+  }
+
+  function deskResultHTML() {
+    var q = (S.reason || '').trim();
+    if (!q) return emptyDeskHTML();
+    var r0 = parsedCtx();
+    if (!S.indTouched && r0.industry && r0.industry !== S.industry) S.industry = r0.industry;
+    if (r0.licenseStatus) S.license.status = r0.licenseStatus;
+    if (r0.parcel && !S.parcel) S.parcel = true;
+    syncCases(r0);
+    LAST = r0;
+
+    var h = '';
+    if (Object.keys(S.removed || {}).length && !(r0.cases || []).length) {
+      h += '<div class="card"><div class="card-b"><p class="note">입력에서 인식된 사건을 모두 지웠습니다. 사유를 고치면 다시 인식됩니다.</p>' +
+           '<button type="button" class="btn line sm" data-act="clearReason" style="margin-top:8px">사유 다시 쓰기</button></div></div>';
+    }
+    if (S.industry === 'all') {
+      h += cmpAllHTML(r0);
+      h += fillHTML(r0);
+    } else {
+      var res = evaluateWith(r0, S.industry);
+      h += headlineHTML(res, r0, S.industry);
+      h += fillHTML(r0);
+      h += teamHTML(res, r0, S.industry);
+      h += cmpStripHTML(r0, S.industry);
+    }
+    return h;
+  }
+
+  function headlineHTML(res, r0, ind) {
+    var hd = TSVP.headline(res, r0);
+    var h = '<div class="desk-hl ' + hd.state + '">';
+    h += '<div class="hrow"><span class="badge ' + hd.state + '">' + esc(hd.badge) + '</span>' +
+      '<span class="kicker">' + esc(TSVP.util.indLabel(ind)) + ' · ' + esc(dotDate(S.examDate)) + ' 시험 기준</span></div>';
+    h += '<div class="hmain">' + esc(hd.main) + '</div>';
+    if (hd.basis) h += '<div class="hsub">' + esc(hd.basis) + '</div>';
+    if (hd.fromLabel) h += '<div class="hfrom">' + hd.fromLabel + '</div>';
+    h += '</div>';
+    return h;
+  }
+
+  /* ---------------- 4인 팀 카드 ---------------- */
+  function memberCard(cls, av, name, role, chip, body) {
+    return '<div class="member ' + cls + '" data-state="done">' +
+      '<div class="mh"><span class="av">' + av + '</span>' +
+      '<div><div class="mn">' + esc(name) + '</div><div class="mr">' + esc(role) + '</div></div>' + chip + '</div>' +
+      '<div class="mb">' + body + '</div></div>';
+  }
+
+  function teamHTML(res, r0, ind) {
+    var n = (r0.cases || []).length;
+    var c1 = '<span class="st ' + (r0.unmatched && r0.unmatched.length ? 'warn' : 'done') + '">' + (n ? '사실관계 ' + n + '건' : '확인 필요') + '</span>';
+    var c2 = res.activeBlocks.length ? '<span class="st stop">결격 ' + res.activeBlocks.length + '</span>' : '<span class="st done">조문 대조 완료</span>';
+    var c3 = res.checks.length ? '<span class="st warn">확인 ' + res.checks.length + '</span>' : '<span class="st done">예외 확인</span>';
+    var c4 = res.verdict === 'available' ? '<span class="st done">시험응시 가능</span>'
+      : res.verdict === 'unavailable' ? '<span class="st stop">시험응시 결격</span>'
+      : '<span class="st warn">확인 필요</span>';
+
+    var h = '<div class="teamh">4인 팀 판정 — 한 번에 도출된 결과</div><div class="members">';
+    h += memberCard('m1', '①', '접수요원', '입력 파싱 · 사실관계 추출', c1, m1Body(r0, ind));
+    h += memberCard('m2', '②', '법령판정관', '여객법 · 화물법 · 도로교통법 조문 대조', c2, m2Body(res));
+    h += memberCard('m3', '③', '예외검증관', '면허정지 vs 취소 · 특강법 · 업종 차이', c3, m3Body(res, r0));
+    h += memberCard('m4', '④', '안내문작성관', '응시자 안내문 · A4 인쇄', c4, m4Body(res));
+    h += '</div>';
+    return h;
+  }
+
+  function m1Body(r0, ind) {
+    var h = '';
+    if (!(r0.facts || []).length) {
+      h += '<p class="note">사실관계를 읽지 못했습니다. 사유를 더 적어 주세요.</p>';
+    } else {
+      h += '<ul class="facts">';
+      r0.facts.forEach(function (f) {
+        h += '<li' + (f.miss ? ' class="miss"' : '') + '><span>' + esc(f.k) + '</span><b>' + esc(f.v) + '</b></li>';
+      });
+      h += '</ul>';
+    }
+    if ((r0.keywords || []).length) {
+      h += '<div class="chips" style="margin-top:9px">' + r0.keywords.map(function (k) {
+        return '<span class="chip">' + esc(k) + '</span>';
+      }).join('') + '</div>';
+    }
+    if (r0.industry && r0.industry !== ind && ind !== 'all') {
+      h += '<p class="note" style="margin-top:8px">입력의 「' + esc(r0.industryWord) + '」를 읽어 업종을 ' + esc(TSVP.util.indLabel(r0.industry)) + '으로 보았습니다. 위 업종 버튼으로 바꿀 수 있습니다.</p>';
+    }
+    if (r0.unmatched && r0.unmatched.length) {
+      h += '<p class="note" style="margin-top:8px;color:var(--amber)">' + esc(r0.unmatched.join(' ')) + '</p>';
+    }
+    return h;
+  }
+
+  function m2Body(res) {
+    var h = '';
+    var rows = [];
+    (res.blocks || []).forEach(function (b) {
+      var lvl = b.active ? 'block' : 'clear';
+      rows.push('<li>' + ico(lvl) + ' <b>' + esc(b.label) + '</b>' + (b.active ? '' : ' <span class="pill green" style="font-size:10px">기간 경과</span>') +
+        '<br><span class="note">' + esc(b.tag) + (b.basis ? ' · ' + esc(b.basis) : '') +
+        (b.release ? ' → ' + (b.active ? '<b style="color:var(--red)">' + esc(dotDate(b.release)) + ' 만료</b>' : '<b style="color:var(--green)">' + esc(dotDate(b.release)) + ' 만료</b>') : '') + '</span></li>');
+    });
+    (res.clears || []).forEach(function (c) {
+      rows.push('<li>' + ico('clear') + ' <b>' + esc(c.label || c.tag) + '</b><br><span style="font-size:12.3px">' + esc(c.text) + '</span></li>');
+    });
+    if (!rows.length) h = '<p class="note">대조할 처분·전과가 없습니다.</p>';
+    else h = '<ul>' + rows.join('') + '</ul>';
+    return h;
+  }
+
+  function m3Body(res, r0) {
+    var rows = [];
+    (res.checks || []).forEach(function (i) {
+      rows.push('<li>' + ico('check') + ' <b>' + esc(i.label || i.tag) + '</b><br><span style="font-size:12.3px">' + esc(i.text) + '</span></li>');
+    });
+    (res.infos || []).forEach(function (i) {
+      if (i.tag === '서류 확인') return;
+      rows.push('<li>' + ico('info') + ' <b>' + esc(i.tag) + '</b>' + (i.label ? ' — ' + esc(i.label) : '') + '<br><span style="font-size:12.3px">' + esc(i.text) + '</span></li>');
+    });
+    if (!rows.length) return '<p class="note">적용할 예외·경합 사유가 없습니다.</p>';
+    return '<ul>' + rows.join('') + '</ul>';
+  }
+
+  function m4Body(res) {
+    var h = '<div class="notice" id="noticeText">' + esc(res.notice) + '</div>';
+    h += '<div class="btnrow no-print">';
+    h += '<button type="button" class="btn sm" data-act="copy">안내문 복사</button>';
+    h += '<button type="button" class="btn ghost sm" data-act="print">A4 인쇄 · PDF</button>';
+    h += '<button type="button" class="btn line sm" data-act="goStep" data-val="4">최종 보고서 →</button>';
+    h += '</div>';
+    return h;
+  }
+
+  /* ---------------- 보완 입력 ---------------- */
+  function fillHTML(r0) {
+    var ms = (r0.missing || []).filter(function (m) { return m.type !== 'toggle' && (m.type === 'select' || m.years > 0); });
+    var tg = (r0.missing || []).filter(function (m) { return m.type === 'toggle'; });
+    if (!ms.length && !tg.length) return '';
+    var h = '<div class="card"><div class="card-h"><h2>보완 입력</h2><span class="who">이 항목만 채우면 확정됩니다</span></div><div class="card-b">';
+    h += '<p class="note" style="margin-bottom:11px">입력에 없던 핵심 사실입니다. 채우는 즉시 판정이 다시 계산됩니다.</p>';
+    ms.forEach(function (m) {
+      h += '<div class="fill">';
+      h += '<b>' + esc(m.caseLabel) + ' — ' + esc(m.fieldLabel) + '</b>';
+      h += '<p class="note">' + esc(m.why) + '</p>';
+      if (m.thresholdLabel) h += '<p class="note th">' + esc(m.thresholdLabel) + '</p>';
+      if (m.type === 'date') {
+        h += '<div class="frow"><input type="date" data-fill="' + esc(m.key) + '" aria-label="' + esc(m.fieldLabel) + '">';
+        if (m.suggest) {
+          h += '<button type="button" class="btn ghost sm" data-act="useSuggest" data-key="' + esc(m.key) + '" data-val="' + esc(m.suggest) + '">추정 ' + esc(dotDate(m.suggest)) + ' 넣기</button>';
+        }
+        h += '</div>';
+      } else if (m.type === 'select') {
+        h += '<div class="frow"><select data-fill="' + esc(m.key) + '" aria-label="' + esc(m.fieldLabel) + '">';
+        h += '<option value="">선택</option>';
+        (m.options || []).forEach(function (o) {
+          h += '<option value="' + esc(o[0]) + '">' + esc(o[1]) + '</option>';
+        });
+        h += '</select></div>';
+      }
+      h += '</div>';
+    });
+    tg.forEach(function (m) {
+      h += '<div class="fill">';
+      h += '<label class="toggle" style="margin:0;background:#fff"><input type="checkbox" data-fill="' + esc(m.key) + '"' + (m.checked ? ' checked' : '') + '>' +
+        '<span><b>' + esc(m.fieldLabel) + '</b>' + esc(m.why) + '</span></label>';
+      h += '</div>';
+    });
+    h += '</div></div>';
+    return h;
+  }
+
+  /* ---------------- 업종 비교 ---------------- */
+  function cmpAllHTML(r0) {
+    var h = '<div class="card"><div class="card-h"><h2>업종 3종 비교</h2><span class="who">같은 사유 · 업종만 다르게</span></div><div class="card-b"><div class="cmp3">';
+    var manual = (S.cases || []).filter(function (c) { return c && c.manual; });
+    ['bus', 'taxi', 'truck'].forEach(function (k) {
+      var res = evaluateWith(r0, k);
+      var hd = TSVP.headline(res, r0);
+      var badge = hd.badge;
+      var line2 = '', line3 = '';
+      var yrs = 0;
+      if (res.verdict === 'available') {
+        line2 = '지금 응시 가능';
+        line3 = '결격사유 없음';
+      } else if (res.verdict === 'unavailable') {
+        line2 = hd.from ? dotDate(hd.from) + '부터 응시 가능' : '면허 재취득 후 응시 가능';
+        line3 = (res.blocks[0] && res.blocks[0].tag) || '';
+      } else {
+        yrs = TSVP.probeYears((r0.cases || []).concat(manual), k, S.examDate);
+        badge = '확인 필요 · ' + (yrs ? '결격 ' + yrs + '년' : '결격 아님');
+        line2 = (r0.missing && r0.missing[0]) ? r0.missing[0].fieldLabel + ' 확인 필요' : '서류 확인 필요';
+        line3 = yrs ? '' : '이 사유로는 결격 아님';
+      }
+      h += '<div class="c">';
+      h += '<div class="nm">' + TSV.INDUSTRY[k].icon + ' ' + esc(TSV.INDUSTRY[k].label) + '</div>';
+      h += '<div><span class="badge sm ' + hd.state + '">' + esc(badge) + '</span></div>';
+      h += '<div class="dt">' + esc(line2) + '</div>';
+      if (line3) h += '<div class="dt">' + esc(line3) + '</div>';
+      h += '<button type="button" class="btn line sm" data-act="pickInd" data-val="' + k + '">4인 판정</button>';
+      h += '</div>';
+    });
+    h += '</div></div></div>';
+    return h;
+  }
+
+  function cmpStripHTML(r0, cur) {
+    var h = '<div class="card"><div class="card-h"><h2>다른 업종이면</h2><span class="who">업종 차이 한눈에</span></div><div class="card-b"><div class="cmpstrip">';
+    ['bus', 'taxi', 'truck'].forEach(function (k) {
+      if (k === cur) return;
+      var res = evaluateWith(r0, k);
+      var hd = TSVP.headline(res, r0);
+      h += '<button type="button" class="chip" data-act="pickInd" data-val="' + k + '" style="font-size:11.5px">' +
+        TSV.INDUSTRY[k].icon + ' ' + esc(TSV.INDUSTRY[k].label) + ' — <b style="color:' + (hd.state === 'ok' ? 'var(--green)' : hd.state === 'out' ? 'var(--red)' : 'var(--amber)') + '">' + esc(hd.badge) + '</b></button>';
+    });
+    h += '</div></div></div>';
+    return h;
+  }
+
+  /* ---------------- 세부 조건 (접기) ---------------- */
+  function detailFormHTML() {
+    var h = '';
+    h += '<label class="lb" style="margin-top:0">현재 운전면허 상태</label>';
+    h += '<div class="seg">';
+    h += '<button type="button" class="' + (S.license.status === 'valid' ? 'is-on' : '') + '" data-act="lic" data-val="valid">유효</button>';
+    h += '<button type="button" class="' + (S.license.status === 'suspended' ? 'is-on' : '') + '" data-act="lic" data-val="suspended">정지 중</button>';
+    h += '<button type="button" class="' + (S.license.status === 'revoked' ? 'is-on warn' : '') + '" data-act="lic" data-val="revoked">취소·결격</button>';
+    h += '</div>';
+    if (S.license.status === 'suspended') {
+      h += '<div style="margin-top:10px">' + dateField('정지 종료일', 'license.suspendEnd', S.license.suspendEnd, '정지 기간이 끝나야 응시할 수 있습니다.') + '</div>';
+    }
+    if (S.license.status === 'revoked') {
+      h += '<p class="note" style="margin-top:8px;color:var(--red)">면허를 다시 취득한 뒤 응시할 수 있습니다. 재취득 후 운전경력 요건(1년 이상)도 확인하세요.</p>';
+    }
+    if (S.industry === 'truck') {
+      h += '<label class="toggle" style="margin-top:12px"><input type="checkbox" data-bind="parcel"' + (S.parcel ? ' checked' : '') +
+        '><span><b>택배서비스 운전업무 종사 예정</b>화물법 제9조의2에 따라 자격과 별개로 최대 20년 종사 제한이 적용됩니다.</span></label>';
+    }
+
+    h += '<label class="lb">사건·처분 <span class="opt">자동 인식된 내용을 고칠 수 있습니다</span></label>';
+    if (!S.cases.length) {
+      h += '<div class="empty"><b>인식된 사건이 없습니다</b>사유를 입력하면 자동으로 채워집니다.</div>';
+    } else {
+      S.cases.forEach(function (c, i) { h += caseCard(c, i); });
+    }
+    h += '<div style="display:flex;gap:8px;margin-top:10px;flex-wrap:wrap">';
+    h += '<button type="button" class="btn tint sm" data-act="addCase">＋ 처분·전과 직접 추가</button>';
+    h += '<button type="button" class="btn line sm" data-act="toStep2">사건 편집기 크게 열기 →</button>';
+    h += '</div>';
+
+    h += '<label class="lb" style="margin-top:16px">확인 서류 <span class="opt">접수 전 준비</span></label><div class="docs">';
+    TSV.DOCS.forEach(function (d) {
+      var need = docNeeded(d);
+      var on = !!S.docs[d.id];
+      h += '<label class="doc' + (need ? ' is-need' : '') + '"><input type="checkbox" data-bind="doc:' + d.id + '"' + (on ? ' checked' : '') + '>' +
+        '<span class="t">' + esc(d.label) + '</span>' +
+        '<span class="need' + (need ? ' on' : '') + '">' + (need ? '필요' : '해당 시') + '</span></label>';
+    });
+    h += '</div>';
+    h += '<p class="note" style="margin-top:14px;padding-top:12px;border-top:1px solid var(--line2)">입력한 내용은 이 기기의 브라우저에만 저장됩니다. 외부로 전송되지 않습니다.</p>';
+    return h;
+  }
+
+  /* ---------------- 데스크 갱신 ---------------- */
+  var LAST = null;
+
+  function refreshDesk() {
+    if (S.step !== 1) return;
+    var box = $('#deskResult');
+    if (!box) return;
+    box.innerHTML = deskResultHTML();
+    $$('.opts4 .opt').forEach(function (b) {
+      b.classList.toggle('is-on', b.getAttribute('data-val') === S.industry);
+    });
+    updatePreview();
+    var dp = $('#detailPanel');
+    if (dp) dp.innerHTML = detailFormHTML();
+  }
+
+  /* ===================================================================== */
+  /* STEP 2                                                                 */
+  /* ===================================================================== */
+  function vStep2() {
+    var h = '';
+    h += '<div class="card">';
+    h += '<div class="card-h"><span class="stepn">2</span><h2>처분 · 전과 입력</h2><span class="who">② 법령판정관</span></div>';
+    h += '<div class="card-b">';
+    h += '<p class="note" style="margin-bottom:12px">운전경력증명서와 판결문을 보면서 <b>처분·전과를 1건씩</b> 추가하세요. 없으면 그대로 다음으로 넘어가면 됩니다.</p>';
+
+    if (!S.cases.length) {
+      h += '<div class="empty"><b>입력된 처분·전과가 없습니다</b>결격사유가 없다면 그대로 다음 단계로 넘어가세요.</div>';
+    } else {
+      S.cases.forEach(function (c, i) { h += caseCard(c, i); });
+    }
+
+    h += '<div style="display:flex;gap:8px;margin-top:12px;flex-wrap:wrap">';
+    h += '<button type="button" class="btn tint sm" data-act="addCase">＋ 처분·전과 추가</button>';
+    h += '<button type="button" class="btn line sm" data-act="sample">예시 3건 불러오기</button>';
+    h += '</div>';
+
+    h += '</div></div>';
+    return h;
+  }
+
+  function caseCard(c, idx) {
+    var t = TSV.TYPE[c.type] || {};
+    var groups = {};
+    TSV.CASE_TYPES.forEach(function (x) { (groups[x.group] = groups[x.group] || []).push(x); });
+
+    var h = '<div class="case" data-id="' + c.id + '">';
+    h += '<div class="case-h"><span class="num">' + (idx + 1) + '</span>';
+    h += '<select data-bind="case:' + c.id + '.type">';
+    Object.keys(groups).forEach(function (g) {
+      h += '<optgroup label="' + esc(g) + '">';
+      groups[g].forEach(function (x) {
+        h += '<option value="' + x.id + '"' + (x.id === c.type ? ' selected' : '') + '>' + esc(x.label) + '</option>';
+      });
+      h += '</optgroup>';
+    });
+    h += '</select>';
+    h += '<button type="button" class="del" data-act="delCase" data-id="' + c.id + '" aria-label="삭제">✕</button>';
+    h += '</div>';
+
+    h += '<div class="case-b">';
+    if (t.dateHint) h += '<p class="case-hint">' + esc(t.dateHint) + '</p>';
+
+    if (t.sentence) {
+      h += '<div class="grid2">';
+      h += '<div class="field"><span>형의 종류</span><select data-bind="case:' + c.id + '.sentence">' +
+        '<option value="prison"' + (c.sentence !== 'probation' ? ' selected' : '') + '>실형(징역·금고)</option>' +
+        '<option value="probation"' + (c.sentence === 'probation' ? ' selected' : '') + '>집행유예</option>' +
+        '</select></div>';
+      if (c.sentence === 'probation') {
+        h += dateField('형 확정일', 'case:' + c.id + '.confDate', c.confDate);
+        h += selectField('집행유예 기간', 'case:' + c.id + '.probYears',
+          [[1, '1년'], [2, '2년'], [3, '3년'], [4, '4년'], [5, '5년']], c.probYears || 2);
+      } else {
+        h += dateField(t.endLabel || '실형 집행종료일(출소·형기만료·면제)', 'case:' + c.id + '.endDate', c.endDate,
+          '출소증명원·형집행종료확인서로 확인');
+      }
+      h += '</div>';
+      if (t.scope) {
+        h += '<div class="grid2" style="margin-top:10px">';
+        h += '<div class="field"><span>피해자 대상</span><select data-bind="case:' + c.id + '.scope">' +
+          '<option value="child"' + (c.scope !== 'adult' ? ' selected' : '') + '>아동·청소년(아청법)</option>' +
+          '<option value="adult"' + (c.scope === 'adult' ? ' selected' : '') + '>성인 대상</option>' +
+          '</select></div>';
+        h += '<div></div></div>';
+        h += '<label class="toggle" style="margin-top:10px"><input type="checkbox" data-bind="case:' + c.id + '.strongFlag"' +
+          (c.strongFlag ? ' checked' : '') + '><span><b>특정강력범죄(특강법 제2조 제1항 제3호·제4호)에 해당</b>' +
+          '흉기 휴대·2명 이상 합동, 강간 등 상해·치상, 또는 성범죄 2회 이상 실형 후 재범</span></label>';
+      }
+    } else {
+      h += '<div class="grid2">';
+      h += dateField(t.dateLabel || '날짜', 'case:' + c.id + '.date', c.date);
+      if (t.conv) h += dateField('형 확정일(있으면)', 'case:' + c.id + '.convDate', c.convDate, '화물은 취소일·형 확정일 중 늦은 날 기준');
+      if (t.endLabel) h += dateField(t.endLabel, 'case:' + c.id + '.endDate', c.endDate);
+      if (t.qualType) {
+        h += selectField('취소된 자격', 'case:' + c.id + '.qualType',
+          TSV.QUAL_TYPES.map(function (q) { return [q.key, q.label]; }), c.qualType || S.industry);
+      }
+      h += '</div>';
+    }
+
+    h += '</div></div>';
+    return h;
+  }
+
+  /* ===================================================================== */
+  /* STEP 3                                                                 */
+  /* ===================================================================== */
+  var MEMBERS = [
+    { n: 1, cls: 'm1', av: '①', name: '접수요원', role: '입력 파싱 · 사실관계 추출' },
+    { n: 2, cls: 'm2', av: '②', name: '법령판정관', role: '여객법 · 화물법 · 도로교통법 조문 대조' },
+    { n: 3, cls: 'm3', av: '③', name: '예외검증관', role: '면허정지 vs 취소 · 특강법 · 업종 차이' },
+    { n: 4, cls: 'm4', av: '④', name: '안내문작성관', role: '응시자 안내문 · A4 인쇄' }
+  ];
+
+  function vStep3() {
+    var r = evaluate();
+    var h = '';
+    h += '<div class="card">';
+    h += '<div class="card-h"><span class="stepn">3</span><h2>4인 팀 검증</h2><span class="who">①~④ 동시 검토</span></div>';
+    h += '<div class="card-b"><div class="members" id="memberList">';
+    MEMBERS.forEach(function (m) {
+      h += '<div class="member ' + m.cls + '" data-m="' + m.n + '" data-state="pending">' +
+        '<div class="mh"><span class="av">' + m.av + '</span>' +
+        '<div><div class="mn">' + m.name + '</div><div class="mr">' + m.role + '</div></div>' +
+        '<span class="st pending">검토 중</span></div>' +
+        '<div class="mb" data-body="' + m.n + '"></div></div>';
+    });
+    h += '</div></div></div>';
+
+    h += '<div id="verifyDetail"></div>';
+    return h;
+  }
+
+  function chipFor(r, n) {
+    if (n === 1) {
+      var b = r.items.some(function (i) { return i.m === 1 && i.level === 'block'; });
+      var c = r.items.some(function (i) { return i.m === 1 && i.level === 'check'; });
+      if (b) return '<span class="st stop">부적격</span>';
+      if (c) return '<span class="st warn">확인 필요</span>';
+      return '<span class="st done">통과</span>';
+    }
+    if (n === 2) {
+      var cnt = r.items.filter(function (i) { return i.m === 2; }).length;
+      return cnt ? '<span class="st done">대조 ' + cnt + '건</span>' : '<span class="st done">대조 완료</span>';
+    }
+    if (n === 3) {
+      if (r.checks.length) return '<span class="st warn">확인 ' + r.checks.length + '건</span>';
+      if (r.clears.length) return '<span class="st done">예외 확인</span>';
+      return '<span class="st done">해당 없음</span>';
+    }
+    return r.verdict === 'available' ? '<span class="st done">시험응시 가능</span>'
+      : r.verdict === 'unavailable' ? '<span class="st stop">시험응시 결격</span>'
+      : '<span class="st warn">확인 필요</span>';
+  }
+
+  function bodyFor(r, n) {
+    var out = [];
+    if (n === 1) {
+      out.push('<li><b>' + esc(r.industryLabel) + '</b> · 시험일 ' + esc(r.examDate) + ' 기준</li>');
+      r.items.filter(function (i) { return i.m === 1; }).forEach(function (i) {
+        out.push('<li>' + ico(i.level) + ' ' + esc(i.text) + '</li>');
+      });
+      if (r.missingDocs.length) {
+        out.push('<li>' + ico('info') + ' 서류 미확인: ' + esc(r.missingDocs.join(', ')) + '</li>');
+      }
+      return '<ul>' + out.join('') + '</ul>';
+    }
+    if (n === 2) {
+      var items = r.items.filter(function (i) { return i.m === 2; });
+      if (!items.length) {
+        out.push('<li>입력된 처분·전과가 없어 대조할 법조가 없습니다.</li>');
+      } else {
+        items.forEach(function (i) {
+          var line = '<b>' + esc(i.label || '처분') + '</b>';
+          if (i.tag) line += ' — ' + esc(i.tag);
+          if (i.start) line += ' · 기산 ' + esc(i.start);
+          if (i.release) line += ' → <b style="color:var(--red)">' + esc(i.release) + '</b> 만료';
+          out.push('<li>' + ico(i.level) + ' ' + line + (i.note ? '<br><span class="note">' + esc(i.note) + '</span>' : '') + '</li>');
+        });
+      }
+      return '<ul>' + out.join('') + '</ul>';
+    }
+    if (n === 3) {
+      var xs = r.items.filter(function (i) { return i.m === 3; });
+      if (!xs.length) {
+        var msg = r.caseCount ? '적용할 예외·경합 사유가 없습니다.' : '검토할 처분·전과가 없습니다.';
+        out.push('<li>' + esc(msg) + '</li>');
+      }
+      xs.forEach(function (i) {
+        out.push('<li>' + ico(i.level) + ' <b>' + esc(i.label || i.tag) + '</b><br><span style="font-size:12.3px">' + esc(i.text) + '</span>' +
+          (i.note ? '<br><span class="note">' + esc(i.note) + '</span>' : '') + '</li>');
+      });
+      return '<ul>' + out.join('') + '</ul>';
+    }
+    // 4
+    var hd4 = TSVP.headline(r, r.ctxp || {});
+    out.push('<b style="font-size:14px">최종 판정: ' + esc(hd4.main) + '</b>');
+    if (hd4.from) out.push('응시 가능 시점: <b>' + esc(dotDate(hd4.from)) + ' 이후</b>');
+    else if (r.verdict === 'unavailable') out.push('응시 가능 시점: 운전면허 재취득 후');
+    out.push('결격 중 ' + r.activeBlocks.length + '건 · 기간 경과 ' + r.expiredBlocks.length + '건 · 확인 필요 ' + r.checks.length + '건 · 결격 아님 ' + r.clears.length + '건');
+    if (r.worst) out.push('가장 늦은 만료일: <b>' + esc(r.worst.release) + '</b> (' + esc(r.worst.tag) + ')');
+    return out.map(function (x) { return '<div style="margin:4px 0">' + x + '</div>'; }).join('');
+  }
+
+  function paintMember(n) {
+    var el = $('#memberList .member[data-m="' + n + '"]');
+    if (!el) return;
+    el.setAttribute('data-state', 'done');
+    var st = $('.st', el);
+    if (st) st.outerHTML = chipFor(R, n);
+    var body = $('[data-body="' + n + '"]', el);
+    if (body) body.innerHTML = bodyFor(R, n);
+  }
+
+  function scheduleReveal() {
+    var reduce = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    var delays = reduce ? [0, 0, 0, 0] : [120, 460, 840, 1220];
+    MEMBERS.forEach(function (m) {
+      setTimeout(function () {
+        paintMember(m.n);
+        if (m.n === 4) {
+          var d = $('#verifyDetail');
+          if (d) { d.innerHTML = detailHTML(R); }
+        }
+      }, reduce ? 0 : delays[m.n - 1]);
+    });
+  }
+
+  function detailHTML(r) {
+    var h = '';
+    h += '<div class="card"><div class="card-h"><h2>사건별 계산 결과</h2><span class="who">기산일 + 기간 = 만료일</span></div><div class="card-b">';
+    var rows = r.items.filter(function (i) { return i.level !== 'clear' && (i.start || i.release); });
+    if (!rows.length) {
+      h += '<p class="note">계산할 처분·전과가 없습니다.</p></div></div>';
+      return h + extraHTML(r);
+    }
+    rows.forEach(function (i) {
+      h += '<div class="calcrow">';
+      h += '<div class="cr-top"><b>' + esc(i.label || i.tag) + '</b><span class="cr-rel">' +
+        (i.release ? esc(i.release) + ' 만료' : '기산일 확인') + '</span></div>';
+      h += '<div class="cr-mid">' + esc(i.tag) + '</div>';
+      h += '<div class="cr-bot">' + (i.start ? '기산 ' + esc(i.start) : '기산일 미확인') +
+        (i.years ? ' + ' + i.years + '년' : '') + '</div>';
+      h += '</div>';
+    });
+    h += '<p class="note" style="margin-top:10px">가장 늦은 만료일이 최종 결격기간입니다. 만료일 다음 날부터 접수하시는 것이 안전합니다.</p>';
+    h += '</div></div>';
+    return h + extraHTML(r);
+  }
+
+  function extraHTML(r) {
+    var h = '';
+    var checks = r.checks.filter(function (i) { return i.m !== 1; });
+    if (checks.length) {
+      h += '<div class="card"><div class="card-h"><h2>확인 필요 항목</h2><span class="who">③ 예외·경합 판정관</span></div><div class="card-b">';
+      checks.forEach(function (i) {
+        h += '<div class="trap" style="margin-bottom:8px"><span class="x">!</span><div><b>' + esc(i.label || i.tag) + '</b>' + esc(i.text) + '</div></div>';
+      });
+      h += '</div></div>';
+    }
+    if (r.clears.length) {
+      h += '<div class="card"><div class="card-h"><h2>결격 아님으로 확인</h2><span class="who">근거까지 확인</span></div><div class="card-b">';
+      r.clears.forEach(function (i) {
+        h += '<div style="display:flex;gap:8px;margin-bottom:9px;font-size:12.8px;color:var(--ink2)">' + ico('clear') +
+          '<div><b style="color:var(--ink)">' + esc(i.label || i.tag) + '</b> — ' + esc(i.text) + '</div></div>';
+      });
+      h += '</div></div>';
+    }
+    var infos = r.infos.filter(function (i) { return i.m !== 1; });
+    if (infos.length) {
+      h += '<div class="card"><div class="card-h"><h2>참고 사항</h2><span class="who">업종 차이 · 경합</span></div><div class="card-b">';
+      infos.forEach(function (i) {
+        h += '<div style="display:flex;gap:8px;margin-bottom:9px;font-size:12.8px;color:var(--ink2)">' + ico('info') +
+          '<div><b style="color:var(--ink)">' + esc(i.tag) + '</b> — ' + esc(i.text) + '</div></div>';
+      });
+      h += '</div></div>';
+    }
+    return h;
+  }
+
+  /* ===================================================================== */
+  /* STEP 4                                                                 */
+  /* ===================================================================== */
+  function vStep4() {
+    var r = evaluate();
+    var hd = TSVP.headline(r, r.ctxp || {});
+    var cls = hd.state === 'ok' ? 'v-available' : hd.state === 'out' ? 'v-unavailable' : 'v-check';
+
+    var h = '';
+    h += '<div class="verdict ' + cls + '">';
+    h += '<div class="vk">' + esc(r.industryLabel) + ' · ' + esc(dotDate(r.examDate)) + ' 시험 기준</div>';
+    h += '<div class="vv">' + esc(hd.main) + '</div>';
+    h += '<div class="vd">' + esc(hd.basis) + '</div>';
+    if (hd.fromLabel) {
+      h += '<div class="vfrom">' + hd.fromLabel.replace(/<b>/g, '<b style="font-size:18px">') + '</div>';
+    }
+    h += '</div>';
+
+    /* 요약 */
+    h += '<div class="card"><div class="card-h"><h2>판정 요약</h2><span class="who">④ 최종 검수·보고관</span></div><div class="card-b">';
+    h += '<div class="chips" style="margin-bottom:12px">';
+    h += '<span class="chip a">결격 중 ' + r.activeBlocks.length + '</span>';
+    if (r.expiredBlocks.length) h += '<span class="chip c">기간 경과 ' + r.expiredBlocks.length + '</span>';
+    h += '<span class="chip b">확인 필요 ' + r.checks.length + '</span>';
+    h += '<span class="chip c">결격 아님 ' + r.clears.length + '</span>';
+    h += '</div>';
+    if (r.blocks.length) {
+      r.blocks.forEach(function (b) {
+        var lvl = b.active ? 'block' : 'clear';
+        h += '<div style="display:flex;gap:9px;padding:9px 0;border-bottom:1px solid var(--line2)">' + ico(lvl) +
+          '<div style="min-width:0"><b>' + esc(b.label) + '</b>' +
+          (b.active ? '' : ' <span class="pill green" style="font-size:10px">기간 경과</span>') + '<br>' +
+          '<span class="note">' + esc(b.tag) + (b.basis ? ' · ' + esc(b.basis) : '') +
+          (b.release ? ' → ' + (b.active ? '<b style="color:var(--red)">' + esc(b.release) + ' 만료</b>' : '<b style="color:var(--green)">' + esc(b.release) + ' 만료</b>') : '') + '</span>' +
+          (b.note ? '<br><span class="note">' + esc(b.note) + '</span>' : '') + '</div></div>';
+      });
+    } else {
+      h += '<p class="note">' + (r.checks.length ? '결격으로 확정된 항목은 아직 없습니다. 위 확인 항목을 채우면 판정이 확정됩니다.' : '결격사유에 해당하는 항목이 없습니다.') + '</p>';
+    }
+    h += '</div></div>';
+
+    /* 근거 조문 */
+    var tags = {};
+    r.blocks.concat(r.checks).forEach(function (i) { if (i.tag && /여객법|화물법|도로교통법|특강법|아청법|시행령|시행규칙/.test(i.tag)) tags[i.tag] = 1; });
+    var tagList = Object.keys(tags);
+    if (tagList.length) {
+      h += '<div class="card"><div class="card-h"><h2>근거 조문</h2><span class="who">국가법령정보센터</span></div><div class="card-b">';
+      h += '<div class="chips">' + tagList.map(function (t) { return '<span class="chip">' + esc(t) + '</span>'; }).join('') + '</div>';
+      h += '<div class="chips" style="margin-top:10px">' + TSV.LINKS.slice(0, 6).map(function (l) {
+        return '<a class="chip" href="' + l.url + '" target="_blank" rel="noopener">🔗 ' + esc(l.name) + '</a>';
+      }).join('') + '</div>';
+      h += '</div></div>';
+    }
+
+    /* 준비 서류 */
+    h += '<div class="card"><div class="card-h"><h2>준비 서류</h2><span class="who">접수 전 확인</span></div><div class="card-b"><div class="docs">';
+    TSV.DOCS.forEach(function (d) {
+      var need = docNeeded(d);
+      if (!need) return;
+      var on = !!S.docs[d.id];
+      h += '<div class="doc' + (on ? '' : ' is-need') + '"><span class="t">' + esc(d.label) + '</span>' +
+        '<span class="need' + (on ? '' : ' on') + '">' + (on ? '확인' : '미확인') + '</span></div>';
+    });
+    h += '</div></div></div>';
+
+    /* 안내문 */
+    h += '<div class="card"><div class="card-h"><h2>응시자 안내문</h2><span class="who">복사해서 그대로 전달</span></div><div class="card-b">';
+    h += '<div class="notice" id="noticeText">' + esc(r.notice) + '</div>';
+    h += '<div class="btnrow no-print">';
+    h += '<button type="button" class="btn" data-act="copy">안내문 복사</button>';
+    h += '<button type="button" class="btn ghost" data-act="print">인쇄 · PDF 저장</button>';
+    h += '</div>';
+    h += '<p class="note no-print" style="margin-top:8px">복사가 되지 않으면 안내문을 길게 눌러 선택한 뒤 복사해 주세요.</p>';
+    h += '</div></div>';
+
+    h += '<p class="foot">본 검토는 제출된 자료 기준의 사전 검토입니다. 최종 판정은 접수 기관의 확인과 판결문·운전경력증명서 원본에 따릅니다.</p>';
+    return h;
+  }
+
+  /* ===================================================================== */
+  /* 스테퍼 · 내비                                                          */
+  /* ===================================================================== */
+  var STEP_LABEL = ['사유 입력', '세부 조정', '4인 검증', '최종 보고'];
+
+  function renderStepper() {
+    var h = '';
+    for (var i = 1; i <= 4; i++) {
+      var cls = 'stepchip' + (S.step === i ? ' is-on' : '') + (S.step > i ? ' is-done' : '');
+      h += '<button type="button" class="' + cls + '" data-act="goStep" data-val="' + i + '"><b>' + (S.step > i ? '✓' : i) + '</b>' + STEP_LABEL[i - 1] + '</button>';
+    }
+    $('#stepper').innerHTML = h;
+  }
+
+  function renderNav() {
+    var h = '';
+    if (S.step === 1) {
+      h += '<button type="button" class="btn line" data-act="reset">초기화</button>';
+      h += '<button type="button" class="btn primary" data-act="goStep" data-val="4">최종 보고서 →</button>';
+    } else if (S.step === 2) {
+      h += '<button type="button" class="btn line" data-act="prev">← 이전</button>';
+      h += '<button type="button" class="btn primary" data-act="goStep" data-val="3">4인 팀 검증</button>';
+    } else if (S.step === 3) {
+      h += '<button type="button" class="btn line" data-act="prev">← 이전</button>';
+      h += '<button type="button" class="btn primary" data-act="goStep" data-val="4">최종 보고서 →</button>';
+    } else {
+      h += '<button type="button" class="btn line" data-act="prev">← 이전</button>';
+      h += '<button type="button" class="btn primary" data-act="restart">새 검증</button>';
+    }
+    $('#navbarInner').innerHTML = h;
+  }
+
+  /* ===================================================================== */
+  /* 렌더                                                                   */
+  /* ===================================================================== */
+  function render(opts) {
+    opts = opts || {};
+    $$('.tab').forEach(function (b) {
+      var on = b.getAttribute('data-view') === S.tab;
+      b.classList.toggle('is-on', on);
+      b.setAttribute('aria-selected', on ? 'true' : 'false');
+    });
+    $('#view-wizard').hidden = S.tab !== 'wizard';
+    $('#view-ref').hidden = S.tab !== 'ref';
+    $('#navbar').style.display = S.tab === 'wizard' ? '' : 'none';
+
+    if (S.tab !== 'wizard') return;
+
+    renderStepper();
+    renderNav();
+
+    var body = $('#stepBody');
+    var scrollY = window.scrollY;
+    if (S.step === 1) {
+      if (!body.querySelector('#reasonInput')) {
+        body.innerHTML = vStep1();
+        var ta = $('#reasonInput');
+        if (ta) ta.value = S.reason || '';
+        renderExampleChips();
+      }
+      refreshDesk();
+    } else if (S.step === 2) body.innerHTML = vStep2();
+    else if (S.step === 3) {
+      body.innerHTML = vStep3();
+      scheduleReveal();
+    } else {
+      body.innerHTML = vStep4();
+    }
+    if (opts.keepScroll) window.scrollTo(0, scrollY);
+    else window.scrollTo(0, 0);
+  }
+
+  /* ===================================================================== */
+  /* 이벤트                                                                 */
+  /* ===================================================================== */
+  function afterChange() {
+    save();
+    if (S.tab === 'wizard' && S.step === 1) refreshDesk();
+    else render({ keepScroll: true });
+  }
+
+  function onAct(act, el) {
+    if (act === 'industry' || act === 'pickInd') {
+      S.industry = el.getAttribute('data-val');
+      S.indTouched = true;
+      save();
+      if (S.step === 1) refreshDesk(); else render();
+    } else if (act === 'lic') {
+      S.license.status = el.getAttribute('data-val');
+      save();
+      if (S.step === 1) refreshDesk(); else render();
+    } else if (act === 'analyze') {
+      S.indTouched = false;
+      save();
+      refreshDesk();
+      var box = $('#deskResult');
+      if (box) box.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    } else if (act === 'example') {
+      S.reason = el.getAttribute('data-val') || '';
+      S.indTouched = false;
+      var ta = $('#reasonInput');
+      if (ta) ta.value = S.reason;
+      save();
+      refreshDesk();
+      var box2 = $('#deskResult');
+      if (box2) box2.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    } else if (act === 'clearReason') {
+      S.reason = ''; S.ov = {}; S.removed = {};
+      var ta2 = $('#reasonInput');
+      if (ta2) { ta2.value = ''; ta2.focus(); }
+      save(); refreshDesk();
+    } else if (act === 'useSuggest') {
+      S.ov[el.getAttribute('data-key')] = el.getAttribute('data-val');
+      save(); refreshDesk();
+    } else if (act === 'goStep') {
+      var n = parseInt(el.getAttribute('data-val'), 10);
+      S.step = (n >= 1 && n <= 4) ? n : 1;
+      save(); render();
+    } else if (act === 'toStep2') {
+      S.step = 2; save(); render();
+    } else if (act === 'addCase') {
+      S.cases.push(newCase('drunken_cancel'));
+      save();
+      if (S.step === 1) refreshDesk(); else render({ keepScroll: true });
+    } else if (act === 'delCase') {
+      var id = el.getAttribute('data-id');
+      var del = getCase(id);
+      if (del && del._k) {
+        S.removed[del._k] = true;
+        Object.keys(S.ov).forEach(function (k) { if (k.indexOf(del._k + ':') === 0) delete S.ov[k]; });
+      }
+      S.cases = S.cases.filter(function (c) { return String(c.id) !== String(id); });
+      save();
+      if (S.step === 1) refreshDesk(); else render({ keepScroll: true });
+    } else if (act === 'sample') {
+      S.cases = [];
+      S.seq = 1;
+      var a = newCase('drunken_cancel'); a.date = '2021-10-01'; a.convDate = '2022-03-01';
+      var b = newCase('unlicensed_drive'); b.date = '2022-03-01';
+      var c2 = newCase('retaliatory_suspend'); c2.date = '2025-06-01'; c2.endDate = '2025-09-01';
+      S.cases = [a, b, c2];
+      save();
+      if (S.step === 1) refreshDesk(); else render({ keepScroll: true });
+    } else if (act === 'next') {
+      if (S.step === 1 && !U.parseISO(S.examDate)) { S.examDate = U.todayISO(); }
+      S.step = Math.min(4, S.step + 1);
+      save(); render();
+    } else if (act === 'prev') {
+      S.step = Math.max(1, S.step - 1);
+      save(); render();
+    } else if (act === 'restart') {
+      S.step = 1; save(); render();
+    } else if (act === 'reset') {
+      if (!window.confirm('입력한 내용을 모두 지울까요?')) return;
+      try { localStorage.removeItem(KEY); } catch (e) {}
+      S.industry = 'bus'; S.examDate = U.todayISO();
+      S.license = { status: 'valid', suspendEnd: '' };
+      S.parcel = false; S.docs = {}; S.cases = []; S.seq = 1; S.step = 1;
+      S.reason = ''; S.ov = {}; S.removed = {}; S.indTouched = false;
+      save(); render();
+    } else if (act === 'copy') {
+      copyNotice(el);
+    } else if (act === 'print') {
+      window.print();
+    }
+  }
+
+  function copyNotice(btn) {
+    var txt = ($('#noticeText') || {}).innerText || '';
+    function done(ok) {
+      var old = btn.textContent;
+      btn.textContent = ok ? '복사되었습니다 ✓' : '복사 실패 — 길게 눌러 선택';
+      setTimeout(function () { btn.textContent = old; }, 1800);
+    }
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+      navigator.clipboard.writeText(txt).then(function () { done(true); }, function () { fallback(); });
+    } else fallback();
+
+    function fallback() {
+      var ta = document.createElement('textarea');
+      ta.value = txt;
+      ta.style.position = 'fixed'; ta.style.left = '-9999px'; ta.style.top = '0';
+      document.body.appendChild(ta);
+      ta.focus(); ta.select();
+      var ok = false;
+      try { ok = document.execCommand('copy'); } catch (e) { ok = false; }
+      document.body.removeChild(ta);
+      done(ok);
+    }
+  }
+
+  function onChange(e) {
+    var el = e.target;
+    var fill = el.getAttribute && el.getAttribute('data-fill');
+    if (fill) {
+      S.ov[fill] = el.type === 'checkbox' ? el.checked : el.value;
+      afterChange();
+      return;
+    }
+    var bind = el.getAttribute && el.getAttribute('data-bind');
+    if (!bind) return;
+
+    if (bind.indexOf('doc:') === 0) {
+      S.docs[bind.slice(4)] = el.checked;
+      afterChange();
+      return;
+    }
+    if (bind.indexOf('case:') === 0) {
+      var rest = bind.slice(5);
+      var p = rest.indexOf('.');
+      var id = rest.slice(0, p), field = rest.slice(p + 1);
+      var c = getCase(id);
+      if (!c) return;
+      var val = el.type === 'checkbox' ? el.checked : el.value;
+
+      if (c._k) {
+        if (field === 'type') {
+          ['sentence', 'probYears', 'scope', 'strongFlag', 'date', 'confDate', 'endDate', 'convDate'].forEach(function (k) { delete S.ov[c._k + ':' + k]; });
+        }
+        S.ov[c._k + ':' + field] = val;
+        afterChange();
+        return;
+      }
+
+      if (field === 'type') {
+        c.type = val;
+        c.sentence = ''; c.scope = ''; c.qualType = '';
+        ['endDate', 'confDate', 'date', 'convDate'].forEach(function (k) { c[k] = ''; });
+        c.strongFlag = false;
+        applyDefaults(c);
+        afterChange();
+        return;
+      }
+      c[field] = val;
+      afterChange();
+      return;
+    }
+    if (bind === 'parcel') { S.parcel = el.checked; afterChange(); return; }
+    setPath(bind, el.value);
+    afterChange();
+  }
+
+  /* ---------------- 초기화 ---------------- */
+  function initLinks() {
+    var box = $('#linkChips');
+    if (!box) return;
+    box.innerHTML = TSV.LINKS.map(function (l) {
+      return '<a class="chip" href="' + l.url + '" target="_blank" rel="noopener">🔗 ' + esc(l.name) + '</a>';
+    }).join('');
+  }
+
+  document.addEventListener('click', function (e) {
+    var tab = e.target.closest ? e.target.closest('.tab') : null;
+    if (tab) {
+      S.tab = tab.getAttribute('data-view');
+      render();
+      return;
+    }
+    var el = e.target.closest ? e.target.closest('[data-act]') : null;
+    if (!el) return;
+    e.preventDefault();
+    onAct(el.getAttribute('data-act'), el);
+  });
+
+  var liveTimer = null;
+  function onReasonInput(el) {
+    S.reason = el.value;
+    save();
+    updatePreview();
+    clearTimeout(liveTimer);
+    liveTimer = setTimeout(function () {
+      if ((S.reason || '').trim().length >= 4) refreshDesk();
+    }, 800);
+  }
+
+  document.addEventListener('change', onChange);
+  document.addEventListener('input', function (e) {
+    var el = e.target;
+    if (el && el.id === 'reasonInput') { onReasonInput(el); return; }
+    if (el && el.getAttribute && el.getAttribute('data-fill')) return;
+    if (el.tagName === 'INPUT' && el.type === 'date') onChange(e);
+  });
+  document.addEventListener('keydown', function (e) {
+    var el = e.target;
+    if (!el || el.id !== 'reasonInput') return;
+    if (e.isComposing) return;
+    if (e.key === 'Enter' && !e.shiftKey) {
+      e.preventDefault();
+      onAct('analyze', el);
+    }
+  });
+
+  load();
+  initLinks();
+  render();
+})();
+
+</script>
+</body>
+</html>
