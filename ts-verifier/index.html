@@ -1027,7 +1027,9 @@ details.acc[open] > summary{border-bottom:1px solid var(--line2);background:#FCF
       years: (typeof o.years === 'number' ? o.years : null),
       release: o.release || null,
       text: o.text || '',
-      note: o.note || ''
+      note: o.note || '',
+      convOnly: !!o.convOnly,
+      hlBasis: o.hlBasis || ''
     };
     return it;
   }
@@ -1040,6 +1042,50 @@ details.acc[open] > summary{border-bottom:1px solid var(--line2);background:#FCF
       basis: (st ? '기산 ' + startISO : '기산일 미확인') + ' + ' + years + '년',
       start: startISO || '', years: years, release: rel,
       text: text, note: note || ''
+    });
+  }
+
+  function dotISO(s) { return s ? String(s).replace(/-/g, '.') : ''; }
+
+  /* 음주·약물 운전면허 취소는 «면허취소일» 기준 5년 결격입니다.
+     그런데 면허취소일이 입력되지 않고 형 확정일만 있는 경우,
+     형 확정일 자체가 시험일 기준 5년을 넘겼다면 — 면허취소일은 보통 그보다 앞서므로 —
+     이미 결격기간이 지난 것으로 봅니다(행정심판·집행정지로 취소일이 뒤로 밀린 예외만 단서로 남김).
+     확정일이 아직 5년에 못 미치면 면허취소일이 앞설 수 있으므로 종전처럼 확인 필요로 둡니다. */
+  var CONV_ONLY_YEARS = { drunken_cancel: 5, drug_drive_cancel: 5 };
+
+  function convOnlyInfo(c, examDate) {
+    if (!c || !CONV_ONLY_YEARS[c.type]) return null;
+    if (parseISO(c.date)) return null;                 // 면허취소일이 있으면 정상 계산
+    if (!parseISO(c.convDate)) return null;            // 기산점 자체가 없으면 판정 불가
+    if (!parseISO(examDate)) return null;
+    var need = CONV_ONLY_YEARS[c.type];
+    var threshold = iso(addYears(parseISO(examDate), -need));   // 이 날(含) 이전 확정일이면 5년 경과
+    if (c.convDate > threshold) return null;
+    return {
+      type: c.type,
+      years: need,
+      convDate: c.convDate,
+      threshold: threshold,
+      deadline: iso(addDays(parseISO(threshold), 1)),  // 이 날 이후로 취소일이 밀린 예외만 확인
+      release: iso(addYears(parseISO(c.convDate), need))
+    };
+  }
+
+  function convOnlyItem(t, co, fam) {
+    var conv = dotISO(co.convDate);
+    var dl = dotISO(co.deadline);
+    var line = '형 확정일(' + conv + ') 기준 이미 ' + co.years + '년이 지났습니다. ' +
+      '(단, 행정심판·집행정지 등으로 면허취소일이 ' + dl + ' 이후로 늦춰진 예외만 운전경력증명서로 확인하세요)';
+    return item({
+      m: 3, level: 'block',
+      tag: art(fam, '제24조 제3항 제3호 가목', '제9조 제3호 가목'),
+      label: t.short,
+      basis: '기산 형 확정일 ' + co.convDate + ' + ' + co.years + '년',
+      start: co.convDate, years: co.years, release: co.release,
+      convOnly: true, hlBasis: line,
+      text: line,
+      note: '면허취소일이 ' + dl + ' 이후로 늦춰진 경우에만 결격이 남습니다. 통상은 확정일보다 앞서므로 이미 결격기간이 지났습니다.'
     });
   }
 
@@ -1186,7 +1232,11 @@ details.acc[open] > summary{border-bottom:1px solid var(--line2);background:#FCF
     switch (t.id) {
       case 'drunken_cancel':
       case 'drug_drive_cancel': {
-        if (!parseISO(d1)) { out.push(missingDate(t, '면허취소일')); return out; }
+        if (!parseISO(d1)) {
+          var co = convOnlyInfo(c, ctx.examDate);
+          if (co) { out.push(convOnlyItem(t, co, fam)); return out; }
+          out.push(missingDate(t, '면허취소일')); return out;
+        }
         var anchorLabel = '면허취소일';
         var anchor = d1;
         if (fam === 'truck' && parseISO(c.convDate)) {
@@ -1456,14 +1506,15 @@ details.acc[open] > summary{border-bottom:1px solid var(--line2);background:#FCF
     }
 
     /* 최종 판정 */
-    var dated = blocks.filter(function (b) { return b.release; });
+    var dated = blocks.filter(function (b) { return b.release && !b.convOnly; });
     var worst = null;
     dated.forEach(function (b) { if (!worst || b.release > worst.release) worst = b; });
     var noDateBlock = blocks.some(function (b) { return !b.release; });
 
     var possibleFrom = worst ? iso(addDays(parseISO(worst.release), 1)) : null;
     blocks.forEach(function (b) {
-      b.active = b.release ? (iso(addDays(parseISO(b.release), 1)) > exam) : true;
+      b.active = b.convOnly ? false
+        : (b.release ? (iso(addDays(parseISO(b.release), 1)) > exam) : true);
     });
     var verdict;
     if (noDateBlock) verdict = 'unavailable';
@@ -1600,6 +1651,7 @@ details.acc[open] > summary{border-bottom:1px solid var(--line2);background:#FCF
     VERDICT_LABEL: VERDICT_LABEL,
     evaluateAll: evaluateAll,
     buildNotice: buildNotice,
+    convOnlyInfo: convOnlyInfo,
     util: {
       parseISO: parseISO, iso: iso, addYears: addYears, addDays: addDays,
       todayISO: todayISO, krDate: krDate
@@ -2106,6 +2158,7 @@ details.acc[open] > summary{border-bottom:1px solid var(--line2);background:#FCF
 
     /* 누락된 핵심 사실 */
     var missing = [];
+    var optionalConv = [];
     cases.forEach(function (c) {
       var tp = TSV.TYPE[c.type];
       if (!tp) return;
@@ -2131,6 +2184,21 @@ details.acc[open] > summary{border-bottom:1px solid var(--line2);background:#FCF
           missing.push(m);
         }
       } else if (!U.parseISO(c.date)) {
+        /* 형 확정일만 있고 확정일 자체가 이미 시험일 기준 5년을 넘겼으면
+           결격기간이 지난 것으로 판정하고, 면허취소일 입력은 선택 사항으로 내린다. */
+        var co = TSV.convOnlyInfo(c, today);
+        if (co) {
+          optionalConv.push({
+            key: c._k + ':date', field: 'date', caseKey: c._k,
+            caseLabel: c._label || tp.short,
+            fieldLabel: '면허취소일',
+            years: co.years, type: 'date', value: '', optional: true,
+            threshold: co.threshold,
+            thresholdLabel: '면허취소일이 ' + dot(co.threshold) + ' 이전이면 ' + co.years + '년이 지나 응시할 수 있습니다.',
+            why: '운전경력증명서에 면허취소일이 적혀 있으면 넣어 주세요. 보통 형 확정일보다 앞서므로 판정은 이미 「시험응시 가능」입니다.'
+          });
+          return;
+        }
         var yrs = YEARS_BY_TYPE[c.type];
         if (c.type === 'qual_cancel') yrs = (industry === 'truck' ? 2 : 1);
         if (typeof yrs !== 'number') yrs = 0;
@@ -2161,20 +2229,19 @@ details.acc[open] > summary{border-bottom:1px solid var(--line2);background:#FCF
       m.thresholdLabel = m.fieldLabel + '이 ' + dot(th) + ' 이전이면 결격 ' + m.years + '년이 지나 응시할 수 있습니다.';
     });
 
-    /* 형 확정일만 있고 면허취소일이 없는데, 확정일 자체가 이미 시험일 기준 5년 전인 경우 */
+    /* 형 확정일만 있고 면허취소일이 없는데, 확정일 자체가 이미 시험일 기준 5년을 넘긴 경우
+       → 결격기간 경과로 판정하고, 늦춰진 예외만 단서로 남긴다. */
     var extraNotes = [];
     cases.forEach(function (c) {
       if (c.type !== 'drunken_cancel' && c.type !== 'drug_drive_cancel') return;
       if (U.parseISO(c.date) || !U.parseISO(c.convDate)) return;
-      var needYrs = YEARS_BY_TYPE[c.type] || 5;
-      if (!needYrs) return;
-      var th2 = U.iso(U.addYears(U.parseISO(today), -needYrs));
-      if (c.convDate < th2) {
-        extraNotes.push({
-          tag: '면허취소일 확인', label: '형 확정일이 ' + needYrs + '년 전',
-          text: '형 확정일(' + dot(c.convDate) + ')이 시험일 기준 ' + needYrs + '년 전(' + dot(th2) + ')보다 앞입니다. 통상 면허취소일은 형 확정일보다 먼저(또는 전후) 이루어지므로, 운전경력증명서상 면허취소일이 ' + dot(th2) + ' 이전이면 ' + needYrs + '년이 경과해 시험응시 가능합니다.'
-        });
-      }
+      var co2 = TSV.convOnlyInfo(c, today);
+      if (!co2) return;
+      extraNotes.push({
+        tag: '면허취소일 확인', label: '형 확정일 기준 ' + co2.years + '년 경과',
+        text: '형 확정일(' + dot(co2.convDate) + ') 기준 이미 ' + co2.years + '년이 지났습니다. ' +
+          '(단, 행정심판·집행정지 등으로 면허취소일이 ' + dot(co2.deadline) + ' 이후로 늦춰진 예외만 운전경력증명서로 확인하세요)'
+      });
     });
 
     /* 처분 종류가 불명확한 음주 사건 — 선택 보완 */
@@ -2218,7 +2285,12 @@ details.acc[open] > summary{border-bottom:1px solid var(--line2);background:#FCF
         facts.push({ k: '형 확정일', v: c.confDate ? dot(c.confDate) : '미확인', miss: !c.confDate });
         if (c.sentence !== 'probation') facts.push({ k: '집행종료일', v: c.endDate ? dot(c.endDate) : '미확인', miss: !c.endDate });
       } else {
-        facts.push({ k: tp.dateLabel || '처분일', v: c.date ? dot(c.date) : '미확인', miss: !c.date });
+        var cv = TSV.convOnlyInfo(c, today);
+        facts.push({
+          k: tp.dateLabel || '처분일',
+          v: c.date ? dot(c.date) : (cv ? '미확인 · 형 확정일 기준 ' + cv.years + '년 경과' : '미확인'),
+          miss: !c.date && !cv
+        });
         if (c.convDate) facts.push({ k: '형 확정일', v: dot(c.convDate) });
       }
     });
@@ -2229,7 +2301,10 @@ details.acc[open] > summary{border-bottom:1px solid var(--line2);background:#FCF
     var checks = (parsed.checks || []).filter(function (c) {
       if (c.tag === '사유 불명') return cases.length === 0;
       if (c.tag === '면허취소일 확인') {
-        return cases.some(function (x) { return (x.type === 'drunken_cancel' || x.type === 'drug_drive_cancel') && !U.parseISO(x.date); });
+        return cases.some(function (x) {
+          return (x.type === 'drunken_cancel' || x.type === 'drug_drive_cancel')
+            && !U.parseISO(x.date) && !TSV.convOnlyInfo(x, today);
+        });
       }
       if (c.tag === '형 확정 확인') {
         return cases.some(function (x) { return x.type === 'unlicensed_drive' && !U.parseISO(x.date); });
@@ -2238,7 +2313,7 @@ details.acc[open] > summary{border-bottom:1px solid var(--line2);background:#FCF
     });
 
     return {
-      cases: cases, missing: missing, facts: facts,
+      cases: cases, missing: missing, optional: optionalConv, facts: facts,
       keywords: parsed.keywords || [], notes: (parsed.notes || []).concat(extraNotes),
       checks: checks, conditionals: parsed.conditionals || [],
       unmatched: parsed.unmatched || [], dates: parsed.dates || [],
@@ -2280,10 +2355,11 @@ details.acc[open] > summary{border-bottom:1px solid var(--line2);background:#FCF
       o.state = 'ok';
       o.badge = '시험응시 가능';
       o.main = '시험응시 가능';
-      var ex = (res.expiredBlocks || [])[0];
+      var exs = res.expiredBlocks || [];
+      var ex = exs.filter(function (x) { return !!x.hlBasis; })[0] || exs[0];
       var cl = (res.clears || []).filter(function (x) { return x.m === 3; })[0];
       o.basis = ex
-        ? ('결격 ' + (ex.years ? ex.years + '년' : '기간') + ' 경과 — ' + (ex.label || '') + ' ' + dot(ex.release) + ' 만료')
+        ? (ex.hlBasis || ('결격 ' + (ex.years ? ex.years + '년' : '기간') + ' 경과 — ' + (ex.label || '') + ' ' + dot(ex.release) + ' 만료'))
         : (cl ? ((cl.label || '해당 사유') + ' — ' + (cl.tag || '결격 아님')) : '결격사유에 해당하는 항목이 없습니다.');
       return o;
     }
@@ -2419,7 +2495,8 @@ details.acc[open] > summary{border-bottom:1px solid var(--line2);background:#FCF
     reason: '',
     ov: {},
     removed: {},
-    indTouched: false
+    indTouched: false,
+    optOpen: false
   };
 
   /* ---------------- 저장 / 복원 ---------------- */
@@ -2780,40 +2857,55 @@ details.acc[open] > summary{border-bottom:1px solid var(--line2);background:#FCF
   }
 
   /* ---------------- 보완 입력 ---------------- */
+  function fillFieldHTML(m) {
+    var h = '<div class="fill">';
+    h += '<b>' + esc(m.caseLabel) + ' — ' + esc(m.fieldLabel) + '</b>';
+    h += '<p class="note">' + esc(m.why) + '</p>';
+    if (m.thresholdLabel) h += '<p class="note th">' + esc(m.thresholdLabel) + '</p>';
+    if (m.type === 'date') {
+      h += '<div class="frow"><input type="date" data-fill="' + esc(m.key) + '" aria-label="' + esc(m.fieldLabel) + '">';
+      if (m.suggest) {
+        h += '<button type="button" class="btn ghost sm" data-act="useSuggest" data-key="' + esc(m.key) + '" data-val="' + esc(m.suggest) + '">추정 ' + esc(dotDate(m.suggest)) + ' 넣기</button>';
+      }
+      h += '</div>';
+    } else if (m.type === 'select') {
+      h += '<div class="frow"><select data-fill="' + esc(m.key) + '" aria-label="' + esc(m.fieldLabel) + '">';
+      h += '<option value="">선택</option>';
+      (m.options || []).forEach(function (o) {
+        h += '<option value="' + esc(o[0]) + '">' + esc(o[1]) + '</option>';
+      });
+      h += '</select></div>';
+    }
+    h += '</div>';
+    return h;
+  }
+
   function fillHTML(r0) {
     var ms = (r0.missing || []).filter(function (m) { return m.type !== 'toggle' && (m.type === 'select' || m.years > 0); });
     var tg = (r0.missing || []).filter(function (m) { return m.type === 'toggle'; });
-    if (!ms.length && !tg.length) return '';
-    var h = '<div class="card"><div class="card-h"><h2>보완 입력</h2><span class="who">이 항목만 채우면 확정됩니다</span></div><div class="card-b">';
-    h += '<p class="note" style="margin-bottom:11px">입력에 없던 핵심 사실입니다. 채우는 즉시 판정이 다시 계산됩니다.</p>';
-    ms.forEach(function (m) {
-      h += '<div class="fill">';
-      h += '<b>' + esc(m.caseLabel) + ' — ' + esc(m.fieldLabel) + '</b>';
-      h += '<p class="note">' + esc(m.why) + '</p>';
-      if (m.thresholdLabel) h += '<p class="note th">' + esc(m.thresholdLabel) + '</p>';
-      if (m.type === 'date') {
-        h += '<div class="frow"><input type="date" data-fill="' + esc(m.key) + '" aria-label="' + esc(m.fieldLabel) + '">';
-        if (m.suggest) {
-          h += '<button type="button" class="btn ghost sm" data-act="useSuggest" data-key="' + esc(m.key) + '" data-val="' + esc(m.suggest) + '">추정 ' + esc(dotDate(m.suggest)) + ' 넣기</button>';
-        }
+    var op = (r0.optional || []).filter(function (m) { return m.type === 'date' || m.type === 'select' || m.type === 'toggle'; });
+    if (!ms.length && !tg.length && !op.length) return '';
+    var h = '';
+    if (ms.length || tg.length) {
+      h += '<div class="card"><div class="card-h"><h2>보완 입력</h2><span class="who">이 항목만 채우면 확정됩니다</span></div><div class="card-b">';
+      h += '<p class="note" style="margin-bottom:11px">입력에 없던 핵심 사실입니다. 채우는 즉시 판정이 다시 계산됩니다.</p>';
+      ms.forEach(function (m) { h += fillFieldHTML(m); });
+      tg.forEach(function (m) {
+        h += '<div class="fill">';
+        h += '<label class="toggle" style="margin:0;background:#fff"><input type="checkbox" data-fill="' + esc(m.key) + '"' + (m.checked ? ' checked' : '') + '>' +
+          '<span><b>' + esc(m.fieldLabel) + '</b>' + esc(m.why) + '</span></label>';
         h += '</div>';
-      } else if (m.type === 'select') {
-        h += '<div class="frow"><select data-fill="' + esc(m.key) + '" aria-label="' + esc(m.fieldLabel) + '">';
-        h += '<option value="">선택</option>';
-        (m.options || []).forEach(function (o) {
-          h += '<option value="' + esc(o[0]) + '">' + esc(o[1]) + '</option>';
-        });
-        h += '</select></div>';
-      }
-      h += '</div>';
-    });
-    tg.forEach(function (m) {
-      h += '<div class="fill">';
-      h += '<label class="toggle" style="margin:0;background:#fff"><input type="checkbox" data-fill="' + esc(m.key) + '"' + (m.checked ? ' checked' : '') + '>' +
-        '<span><b>' + esc(m.fieldLabel) + '</b>' + esc(m.why) + '</span></label>';
-      h += '</div>';
-    });
-    h += '</div></div>';
+      });
+      h += '</div></div>';
+    }
+    if (op.length) {
+      /* 판정을 막지 않는 선택 입력 — 접어 두고 필요할 때만 연다 */
+      h += '<div class="card"><div class="card-b" style="padding-top:4px;padding-bottom:6px">';
+      h += '<details class="acc" id="optFill"' + (S.optOpen ? ' open' : '') + '><summary>선택 입력 — 운전경력증명서가 있으면 면허취소일을 넣어 확정 (없어도 위 판정은 그대로입니다)</summary>';
+      h += '<div style="padding:6px 0 2px">';
+      op.forEach(function (m) { h += fillFieldHTML(m); });
+      h += '</div></details></div></div>';
+    }
     return h;
   }
 
@@ -3545,6 +3637,11 @@ details.acc[open] > summary{border-bottom:1px solid var(--line2);background:#FCF
       if ((S.reason || '').trim().length >= 4) refreshDesk();
     }, 800);
   }
+
+  document.addEventListener('toggle', function (e) {
+    var el = e.target;
+    if (el && el.id === 'optFill') S.optOpen = !!el.open;
+  }, true);
 
   document.addEventListener('change', onChange);
   document.addEventListener('input', function (e) {
