@@ -215,6 +215,12 @@
   }
   var ROLE_LABEL = { exam: '시험일', end: '출소·종료일', conf: '확정·선고일', cancel: '취소일', suspend: '정지일', event: '사건일' };
   function dotDate(s) { return s ? String(s).replace(/-/g, '.') : ''; }
+  var WEEK = ['일', '월', '화', '수', '목', '금', '토'];
+  function examEcho() {
+    var t = U.parseISO(S.examDate);
+    if (!t) return '시험 예정일을 확인해 주세요.';
+    return dotDate(S.examDate) + ' (' + WEEK[t.getDay()] + ') 기준으로 결격기간을 계산합니다.';
+  }
   function openAttr(key, dflt) {
     var v = OPEN.hasOwnProperty(key) ? OPEN[key] : dflt;
     return v ? ' open' : '';
@@ -1004,7 +1010,7 @@
 
   root.TSUI = {
     S: S, KEY: KEY, U: U, P: P, OPEN: OPEN,
-    esc: esc, dotDate: dotDate, ico: ico, openAttr: openAttr,
+    esc: esc, dotDate: dotDate, ico: ico, openAttr: openAttr, examEcho: examEcho,
     model: function () { return MODEL || model(); },
     refresh: refresh,
     save: save,

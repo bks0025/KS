@@ -32,6 +32,7 @@
 
     h += '<label class="lb" style="margin-top:15px">시험 예정일 <span class="opt">결격기간은 시험일 기준</span></label>';
     h += '<input type="date" data-bind="examDate" value="' + esc(S.examDate) + '">';
+    h += '<p class="note" id="examEcho" style="margin-top:6px">' + esc(A.examEcho()) + '</p>';
 
     h += '<label class="lb" style="margin-top:15px">발생 사유 <span class="opt">메모하듯 적으면 바로 판정</span></label>';
     h += '<div class="reason-wrap"><textarea id="reasonInput" rows="3" placeholder="예) 2021.12.15 확정 음주운전 징역 1년 집행유예 2년&#10;보복운전으로 3개월 면허정지 2026.10.1"></textarea></div>';
@@ -64,6 +65,8 @@
     if (ta && ta.value !== (S.reason || '')) ta.value = S.reason || '';
     var d = $('input[data-bind="examDate"]');
     if (d && d.value !== S.examDate) d.value = S.examDate;
+    var echo = $('#examEcho');
+    if (echo) echo.textContent = A.examEcho();
     Array.prototype.forEach.call(document.querySelectorAll('.opts4 .opt'), function (b) {
       b.classList.toggle('is-on', b.getAttribute('data-val') === S.industry);
     });

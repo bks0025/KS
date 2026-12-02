@@ -3158,6 +3158,12 @@ body.layout-mobile .m-acc-b .members{margin-top:2px}
   }
   var ROLE_LABEL = { exam: '시험일', end: '출소·종료일', conf: '확정·선고일', cancel: '취소일', suspend: '정지일', event: '사건일' };
   function dotDate(s) { return s ? String(s).replace(/-/g, '.') : ''; }
+  var WEEK = ['일', '월', '화', '수', '목', '금', '토'];
+  function examEcho() {
+    var t = U.parseISO(S.examDate);
+    if (!t) return '시험 예정일을 확인해 주세요.';
+    return dotDate(S.examDate) + ' (' + WEEK[t.getDay()] + ') 기준으로 결격기간을 계산합니다.';
+  }
   function openAttr(key, dflt) {
     var v = OPEN.hasOwnProperty(key) ? OPEN[key] : dflt;
     return v ? ' open' : '';
@@ -3947,7 +3953,7 @@ body.layout-mobile .m-acc-b .members{margin-top:2px}
 
   root.TSUI = {
     S: S, KEY: KEY, U: U, P: P, OPEN: OPEN,
-    esc: esc, dotDate: dotDate, ico: ico, openAttr: openAttr,
+    esc: esc, dotDate: dotDate, ico: ico, openAttr: openAttr, examEcho: examEcho,
     model: function () { return MODEL || model(); },
     refresh: refresh,
     save: save,
@@ -4003,6 +4009,7 @@ body.layout-mobile .m-acc-b .members{margin-top:2px}
     h += '</div>';
     h += '<label class="lb">시험 예정일</label>';
     h += '<input type="date" data-bind="examDate" value="' + esc(S.examDate) + '">';
+    h += '<p class="note" id="examEcho" style="margin-top:6px">' + esc(A.examEcho()) + '</p>';
     h += '<label class="lb">발생 사유 <span class="opt">메모하듯이</span></label>';
     h += '<textarea id="reasonInput" rows="3" placeholder="예) 음주운전 면허취소 2021.9.10&#10;아청법 강간 징역 2년 6월 2022.2.19 확정"></textarea>';
     h += '<div class="arow"><button type="button" class="btn primary" data-act="analyze">판정하기</button>' +
@@ -4033,6 +4040,8 @@ body.layout-mobile .m-acc-b .members{margin-top:2px}
     if (ta && ta.value !== (S.reason || '')) ta.value = S.reason || '';
     var d = $('input[data-bind="examDate"]');
     if (d && d.value !== S.examDate) d.value = S.examDate;
+    var echo = $('#examEcho');
+    if (echo) echo.textContent = A.examEcho();
     Array.prototype.forEach.call(document.querySelectorAll('.opts4 .opt'), function (b) {
       b.classList.toggle('is-on', b.getAttribute('data-val') === S.industry);
     });

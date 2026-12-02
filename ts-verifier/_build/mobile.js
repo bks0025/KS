@@ -27,6 +27,7 @@
     h += '</div>';
     h += '<label class="lb">시험 예정일</label>';
     h += '<input type="date" data-bind="examDate" value="' + esc(S.examDate) + '">';
+    h += '<p class="note" id="examEcho" style="margin-top:6px">' + esc(A.examEcho()) + '</p>';
     h += '<label class="lb">발생 사유 <span class="opt">메모하듯이</span></label>';
     h += '<textarea id="reasonInput" rows="3" placeholder="예) 음주운전 면허취소 2021.9.10&#10;아청법 강간 징역 2년 6월 2022.2.19 확정"></textarea>';
     h += '<div class="arow"><button type="button" class="btn primary" data-act="analyze">판정하기</button>' +
@@ -57,6 +58,8 @@
     if (ta && ta.value !== (S.reason || '')) ta.value = S.reason || '';
     var d = $('input[data-bind="examDate"]');
     if (d && d.value !== S.examDate) d.value = S.examDate;
+    var echo = $('#examEcho');
+    if (echo) echo.textContent = A.examEcho();
     Array.prototype.forEach.call(document.querySelectorAll('.opts4 .opt'), function (b) {
       b.classList.toggle('is-on', b.getAttribute('data-val') === S.industry);
     });
