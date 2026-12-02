@@ -144,6 +144,46 @@ body.layout-pc #reasonInput:focus{background:#fff}
   body.layout-pc #reportSheet .container{display:block !important}
 }
 
+/* ---------------- 상단 바 — 폴더블·태블릿(768–1200px) 겹침 방지 ----------------
+   .topbar-in 은 한 줄 고정 높이(70px)였기 때문에 폭이 좁아지면 각 요소가
+   눌리며 겹쳤다. 요소는 줄이지 않고(nowrap · flex:none), 줄이 모자라면
+   두 줄로 내려가게 한다. */
+.topbar-in .brand,.topbar-in .topnav,.topbar-in .topmeta{flex:none}
+.topmeta .meta-pill,.topmeta .vswitch{flex:none}
+
+@media (max-width:1240px){
+  .topbar-in{gap:12px;padding:0 20px}
+  .topnav{margin-left:2px;gap:3px}
+  .topnav a{padding:8px 11px;font-size:12.8px}
+  .topmeta{gap:8px}
+  .meta-pill{padding:6px 10px;font-size:11.2px}
+  .vswitch{padding:3px}
+  .vswitch a{padding:6px 10px;font-size:11.8px}
+}
+@media (max-width:1120px){
+  .brand .tsmark{font-size:20px;padding:6px 9px 4px}
+  .appname{font-size:14.4px}
+  .brand-sub{display:none}
+  .brand{gap:10px}
+}
+@media (max-width:1000px){
+  /* 요소를 줄이지 않고, 줄이 모자라면 다음 줄로 내린다 */
+  .topbar-in{flex-wrap:wrap;height:auto;min-height:62px;row-gap:8px;padding:9px 18px 8px}
+  .brand{min-width:0}
+  .topnav{margin-left:0}
+  .col-left{top:118px}
+}
+@media (max-width:860px){
+  /* 좁은 폴더블·태블릿 — 1줄: 브랜드 / 2줄: 이동 탭 + 법령·화면 전환 */
+  .topbar-in .brand{flex:1 1 100%}
+  .topmeta{margin-left:auto}
+}
+@media (max-width:760px){
+  .appname{font-size:13.6px;white-space:normal;word-break:keep-all;line-height:1.25}
+  .topbar-in{padding:8px 14px 7px;row-gap:6px}
+  .topnav a{padding:7px 10px;font-size:12.2px}
+}
+
 /* 좁은 데스크톱(1280 미만) 보정 */
 @media (max-width:1279px){
   .dash{grid-template-columns:minmax(330px,368px) minmax(0,1fr)}

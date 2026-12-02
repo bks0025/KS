@@ -68,7 +68,7 @@
       if (Array.isArray(o.cases)) {
         S.cases = o.cases.filter(function (c) {
           if (!c || !c.manual || !c.type || !TSV.TYPE[c.type]) return false;
-          return !!(U.parseISO(c.date) || U.parseISO(c.confDate) || U.parseISO(c.endDate) || c.convDate);
+          return !!(U.parseISO(c.date) || /^\d{4}-\d{1,2}$/.test(String(c.date || '')) || U.parseISO(c.confDate) || U.parseISO(c.endDate) || c.convDate);
         });
       }
       if (typeof o.reason === 'string') S.reason = o.reason;
@@ -193,9 +193,15 @@
     return '<span style="color:var(--ink3);font-weight:800">·</span>';
   }
   function dateField(label, bind, val, hint) {
+    /* 「2025년 1월」처럼 일자 없이 인식된 날짜는 date 입력칸에 넣을 수 없으므로
+       칸은 비우고, 무엇으로 읽었는지 아래에 적어 준다. */
+    var ym = /^\d{4}-\d{1,2}$/.test(String(val || ''));
+    var note = ym
+      ? dotDate(val) + ' (월 단위)로 인식해 그 달 1일~말일 구간으로 계산했습니다. 일자를 넣으면 더 정확해집니다.' + (hint ? ' ' + hint : '')
+      : hint;
     return '<div class="field"><span>' + esc(label) + '</span>' +
-      '<input type="date" data-bind="' + bind + '" value="' + esc(val || '') + '">' +
-      (hint ? '<span class="note" style="display:block;margin-top:4px">' + esc(hint) + '</span>' : '') +
+      '<input type="date" data-bind="' + bind + '" value="' + esc(ym ? '' : (val || '')) + '">' +
+      (note ? '<span class="note" style="display:block;margin-top:4px">' + esc(note) + '</span>' : '') +
       '</div>';
   }
   function selectField(label, bind, opts, val) {
@@ -405,7 +411,7 @@
         var cls = i.level === 'block' ? 'red' : (i.level === 'check' ? 'amber' : 'green');
         h += '<div class="lawrow"><span class="tag ' + cls + '">' + (i.level === 'block' ? '결격' : (i.level === 'check' ? '확인' : '경과')) + '</span>' +
           '<div style="min-width:0"><b>' + esc(i.label || i.tag) + '</b> — ' + esc(i.tag || '') +
-          '<br><span class="note">' + (i.start ? '기산 ' + esc(dotDate(i.start)) : '기산일 미확인') + (i.years ? ' + ' + i.years + '년' : '') +
+          '<br><span class="note">' + (i.start ? '기산 ' + esc(dotDate(i.startYM || i.start)) + (i.startYM ? ' (월 단위)' : '') : '기산일 미확인') + (i.years ? ' + ' + i.years + '년' : '') +
           (i.release ? ' → <b>' + esc(dotDate(i.release)) + '</b> 만료' : '') + '</span></div></div>';
       });
     } else {
@@ -770,7 +776,8 @@
     }
     if (p.sentence && p.sentence.text) chips.push('<span class="chip b">' + esc(p.sentence.text) + '</span>');
     (p.dates || []).forEach(function (d) {
-      chips.push('<span class="chip">📅 ' + esc(dotDate(d.iso)) + (d.role ? ' · ' + esc(ROLE_LABEL[d.role] || '') : '') + '</span>');
+      chips.push('<span class="chip">📅 ' + esc(dotDate(d.iso)) + (d.ym ? ' (월 단위)' : '') +
+        (d.role ? ' · ' + esc(ROLE_LABEL[d.role] || '') : '') + '</span>');
     });
     if (!chips.length) {
       box.innerHTML = '<div class="pv"><span class="k">인식</span><span class="note">사유·처분·날짜를 읽는 중입니다.</span></div>';

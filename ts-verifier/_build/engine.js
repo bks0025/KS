@@ -46,6 +46,27 @@
     return new Date(y, m, d);
   }
   function todayISO() { return iso(new Date()); }
+
+  /* 월 단위(YYYY-MM) 기산일 — 연·월만 적힌 날짜는 그 달 1일~말일 구간으로 다룬다.
+     말일 기준 만료일을 release, 1일 기준 만료일을 releaseLo 로 둔다.
+     releaseLo ≥ 시험일 → 어느 날 취소였어도 결격, release < 시험일 → 어느 날이어도 경과,
+     그 사이에 걸치면 일자를 확인해야 한다. */
+  function ymRange(v) {
+    var m = /^(\d{4})-(\d{1,2})$/.exec(String(v == null ? '' : v).trim());
+    if (!m) return null;
+    var y = +m[1], mo = +m[2];
+    if (!(y >= 1950 && y <= 2100) || !(mo >= 1 && mo <= 12)) return null;
+    return { y: y, mo: mo, lo: iso(new Date(y, mo - 1, 1)), hi: iso(new Date(y, mo, 0)) };
+  }
+  /* 기산일 한 점 또는 월 단위 구간 */
+  function startInfo(v) {
+    var r = ymRange(v);
+    if (r) return { lo: r.lo, hi: r.hi, ym: true, label: dotISO(v) };
+    var t = parseISO(v);
+    if (t) return { lo: iso(t), hi: iso(t), ym: false, label: dotISO(v) };
+    return null;
+  }
+  function hasStart(v) { return !!startInfo(v); }
   function krDate(s) {
     var t = parseISO(s);
     if (!t) return '—';
@@ -252,19 +273,27 @@
       text: o.text || '',
       note: o.note || '',
       convOnly: !!o.convOnly,
+      ym: !!o.ym,
+      startYM: o.startYM || '',
+      releaseLo: o.releaseLo || null,
       hlBasis: o.hlBasis || ''
     };
     return it;
   }
 
   function block(tag, label, startISO, years, text, note) {
-    var st = parseISO(startISO);
-    var rel = st ? iso(addYears(st, years)) : null;
+    var si = startInfo(startISO);
+    var rel = si ? iso(addYears(parseISO(si.hi), years)) : null;
+    var relLo = si ? iso(addYears(parseISO(si.lo), years)) : null;
     return item({
       level: 'block', tag: tag, label: label,
-      basis: (st ? '기산 ' + startISO : '기산일 미확인') + ' + ' + years + '년',
-      start: startISO || '', years: years, release: rel,
-      text: text, note: note || ''
+      basis: (si ? '기산 ' + (si.ym ? si.label + '(월 단위)' : si.label) : '기산일 미확인') + ' + ' + years + '년',
+      start: si ? si.lo : '', years: years, release: rel, releaseLo: relLo,
+      ym: !!(si && si.ym), startYM: (si && si.ym) ? si.label : '',
+      text: text,
+      note: (note ? note + ' ' : '') + (si && si.ym
+        ? '취소·처분 일자를 월까지만 적어 주셔서 그 달 말일(' + dotISO(si.hi) + ') 기준으로 만료일을 계산했습니다. 일자를 알면 더 정확해집니다.'
+        : '')
     });
   }
 
@@ -279,7 +308,7 @@
 
   function convOnlyInfo(c, examDate) {
     if (!c || !CONV_ONLY_YEARS[c.type]) return null;
-    if (parseISO(c.date)) return null;                 // 면허취소일이 있으면 정상 계산
+    if (hasStart(c.date)) return null;                 // 면허취소일이 있으면 정상 계산
     if (!parseISO(c.convDate)) return null;            // 기산점 자체가 없으면 판정 불가
     if (!parseISO(examDate)) return null;
     var need = CONV_ONLY_YEARS[c.type];
@@ -340,7 +369,7 @@
      ② 형 확정일 + N 이 시험일 이후면 결격이 확정이며,
      ③ 그 사이에 걸리면 실제 출소일을 확인해야 한다. */
   function prisonAnchor(c) {
-    if (parseISO(c.endDate)) return { start: c.endDate, est: false };
+    if (hasStart(c.endDate)) return { start: c.endDate, est: false };
     var mo = termMonths(c);
     if (!parseISO(c.confDate) || !mo) return null;
     var hi = iso(addMonths(parseISO(c.confDate), mo));
@@ -439,7 +468,7 @@
       if (t.id === 'crime_org_114') {
         out.push(item({
           m: 3, level: 'clear', tag: '결격 아님', label: t.short,
-          start: parseISO(startISO) ? startISO : '',
+          start: hasStart(startISO) ? startISO : '',
           text: '형법 제114조(범죄단체가입·활동)·사기(제347조)·범죄수익은닉법은 여객법 제24조 제3항·특정강력범죄법 제2조 열거 죄명에 해당하지 않아 시험응시 결격자가 아닙니다. (단, 폭력행위 등 처벌에 관한 법률 제4조가 적용된 경우만 특강법 제2조 제1항 제6호 결격)'
         }));
         if (fam === 'truck') {
@@ -488,7 +517,7 @@
          (버스·화물은 애초에 그 죄로 결격이 아니다). */
       var anch = (isPrison && t.id === 'sexual_offense')
         ? prisonAnchor(c)
-        : (parseISO(startISO) ? { start: startISO, est: false } : null);
+        : (hasStart(startISO) ? { start: startISO, est: false } : null);
 
       if (!anch && t.id !== 'sexual_offense') {
         out.push(item({
@@ -625,14 +654,14 @@
     switch (t.id) {
       case 'drunken_cancel':
       case 'drug_drive_cancel': {
-        if (!parseISO(d1)) {
+        if (!hasStart(d1)) {
           var co = convOnlyInfo(c, ctx.examDate);
           if (co) { out.push(convOnlyItem(t, co, fam)); return out; }
           out.push(missingDate(t, '면허취소일')); return out;
         }
         var anchorLabel = '면허취소일';
         var anchor = d1;
-        if (fam === 'truck' && parseISO(c.convDate)) {
+        if (fam === 'truck' && parseISO(c.convDate) && !startInfo(anchor).ym) {
           // 화물법 제9조 제3호는 '면허취소일 또는 형 확정일'을 함께 규정 → 늦은 날 기준(보수적)
           if (c.convDate > anchor) { anchor = c.convDate; anchorLabel = '형 확정일'; }
         }
@@ -649,7 +678,7 @@
       }
 
       case 'drunken_suspend': {
-        if (!parseISO(d1)) { out.push(missingDate(t, '정지처분일')); return out; }
+        if (!hasStart(d1)) { out.push(missingDate(t, '정지처분일')); return out; }
         if (fam === 'passenger') {
           out.push(block(art(fam, '제24조 제3항 제4호 가목'), t.short, d1, 3,
             '「도로교통법」 제93조 제1항 제1호(음주운전)에 해당하여 행하여진 운전면허효력 정지처분을 받은 사람은 자격시험일 전 3년간 결격입니다.',
@@ -664,7 +693,7 @@
       }
 
       case 'unlicensed_drive': {
-        if (!parseISO(d1)) { out.push(missingDate(t, '형 확정일')); return out; }
+        if (!hasStart(d1)) { out.push(missingDate(t, '형 확정일')); return out; }
         out.push(block(art(fam, '제24조 제3항 제3호 나목', '제9조 제3호 나목'), t.short, d1, 5,
           '운전면허 없이 또는 효력정지 중에 운전하여 벌금형 이상의 형을 선고받은 사람은 형 확정일부터 5년간 결격입니다.',
           '조문에 기산점 명시가 없어 1심 선고일과 형 확정일 사이 해석 여지가 있습니다. 실무는 형 확정일 기준입니다.'));
@@ -672,14 +701,14 @@
       }
 
       case 'mass_casualty': {
-        if (!parseISO(d1)) { out.push(missingDate(t, '면허취소일')); return out; }
+        if (!hasStart(d1)) { out.push(missingDate(t, '면허취소일')); return out; }
         out.push(block(art(fam, '제24조 제3항 제3호 다목', '제9조 제3호 다목'), t.short, d1, 5,
           '3명 이상이 사망(사고발생일부터 30일 이내 사망 포함)하거나 20명 이상의 사상자가 발생한 사고를 일으켜 면허가 취소된 경우 취소일부터 5년간 결격입니다.'));
         return out;
       }
 
       case 'accident_cancel': {
-        if (!parseISO(d1)) { out.push(missingDate(t, '면허취소일', true)); return out; }
+        if (!hasStart(d1)) { out.push(missingDate(t, '면허취소일', true)); return out; }
         out.push(item({
           m: 3, level: 'clear', tag: '결격 아님', label: t.short, start: d1,
           text: '운전 중 고의·과실로 교통사고를 일으켜 면허가 취소된 경우(도로교통법 제93조 제1항 제10호)라도, 3명 이상 사망(30일 내 포함)이나 20명 이상 사상의 대형 사고가 아니면 여객법 제24조 제3항 제3호 다목·화물법 제9조 제3호 다목의 결격사유에 해당하지 않습니다. 사고 후 미조치로 함께 취소되었다면 제6호 해당 여부를 따로 확인하십시오.'
@@ -688,7 +717,7 @@
       }
 
       case 'reckless_cancel': {
-        if (!parseISO(d1)) { out.push(missingDate(t, '면허취소일')); return out; }
+        if (!hasStart(d1)) { out.push(missingDate(t, '면허취소일')); return out; }
         out.push(block(art(fam, '제24조 제3항 제4호 나목', '제9조 제4호'), t.short, d1, 3,
           '공동위험행위(제93조 제1항 제5호)·난폭운전(제5호의2)으로 운전면허가 취소된 사람은 취소일부터 3년간 결격입니다(화물은 법 제9조 제4호).'));
         return out;
@@ -703,7 +732,7 @@
                   : '화물법 제9조에 정지처분 결격 규정이 없어 적용되지 않습니다.') +
                 ' 정지가 이미 끝나 유효한 면허를 보유하고 있으면 응시할 수 있습니다.'
         }));
-        if (!parseISO(d1)) { out.push(missingDate(t, '정지처분일', true)); return out; }
+        if (!hasStart(d1)) { out.push(missingDate(t, '정지처분일', true)); return out; }
         if (parseISO(c.endDate)) {
           if (c.endDate >= ctx.examDate) {
             out.push(item({
@@ -726,12 +755,12 @@
           m: 3, level: 'clear', tag: '결격 아님', label: t.short, start: d1,
           text: '사고 후 미조치(제93조 제1항 제6호)로 인한 취소는 여객법 제24조 제3항 제3호 가목(제1호~제4호)·다목(제10호), 제4호 나목(제5호·제5호의2) 어디에도 해당하지 않아 결격사유가 아닙니다. 5년 내 다른 처분·전력이 없는지 확인하십시오.'
         }));
-        if (!parseISO(d1)) { out.push(missingDate(t, '면허취소일', true)); return out; }
+        if (!hasStart(d1)) { out.push(missingDate(t, '면허취소일', true)); return out; }
         return out;
       }
 
       case 'qual_cancel': {
-        if (!parseISO(d1)) { out.push(missingDate(t, '자격취소일')); return out; }
+        if (!hasStart(d1)) { out.push(missingDate(t, '자격취소일')); return out; }
         var qt = c.qualType || ctx.industry;
         var sameSector = (fam === 'truck') ? (qt === 'truck') : (qt === 'bus' || qt === 'taxi');
         if (!sameSector) {
@@ -753,7 +782,7 @@
       }
 
       case 'traffic_fine': {
-        if (!parseISO(d1)) { out.push(missingDate(t, '형 확정일', true)); return out; }
+        if (!hasStart(d1)) { out.push(missingDate(t, '형 확정일', true)); return out; }
         out.push(item({
           m: 3, level: 'clear', tag: '결격 아님', label: t.short, start: d1,
           text: '벌금형만으로는 결격사유가 아닙니다(실형·집행유예 아님). 다만 같은 사안으로 기존 운전자격이 취소되었거나, 5년 내 음주·무면허 등 운전면허 처분이 있으면 별도로 판단해야 합니다.'
@@ -762,7 +791,7 @@
       }
 
       case 'fine_only': {
-        if (!parseISO(d1)) { out.push(missingDate(t, '형 확정일', true)); return out; }
+        if (!hasStart(d1)) { out.push(missingDate(t, '형 확정일', true)); return out; }
         out.push(item({
           m: 3, level: 'clear', tag: '결격 아님', label: t.short, start: d1,
           text: '금고 이상의 형이 아닌 벌금형만으로는 결격사유가 아닙니다. 다만 같은 사안으로 운전면허 취소·정지 처분이 있었으면 그 처분은 따로 판단합니다(음주취소 5년·음주정지 3년 등).'
@@ -899,12 +928,31 @@
     }
 
     /* 최종 판정 */
+    /* 월 단위(YYYY.MM) 기산일 — 만료 구간(1일~말일)이 시험일을 걸치면 일자 확인으로 넘긴다.
+       1일 기준 만료일도 시험일 이후면 어느 날이었어도 결격이고(보수적 확정),
+       말일 기준 만료일도 시험일 이전이면 어느 날이었어도 경과다. */
+    var amb = [];
+    blocks = blocks.filter(function (b) {
+      if (!b.ym || !b.releaseLo || !b.release) return true;
+      if (b.releaseLo >= exam || b.release < exam) return true;
+      amb.push(item({
+        m: 2, level: 'check', tag: '일자 확인', label: b.label + ' — 취소·처분 일자 확인',
+        text: b.startYM + '까지만 적혀 있어 만료일이 ' + dotISO(b.releaseLo) + ' ~ ' + dotISO(b.release) + ' 사이입니다. ' +
+          '그 달 1일이면 ' + dotISO(iso(addDays(parseISO(b.releaseLo), 1))) + '부터, 말일이면 ' +
+          dotISO(iso(addDays(parseISO(b.release), 1))) + '부터 응시할 수 있습니다. 일자를 확인해 주십시오.'
+      }));
+      return false;
+    });
+    checks = checks.concat(amb);
+
     var dated = blocks.filter(function (b) { return b.release && !b.convOnly; });
     var worst = null;
     dated.forEach(function (b) { if (!worst || b.release > worst.release) worst = b; });
     var noDateBlock = blocks.some(function (b) { return !b.release; });
 
     var possibleFrom = worst ? iso(addDays(parseISO(worst.release), 1)) : null;
+    var possibleFromLo = (worst && worst.ym && worst.releaseLo) ? iso(addDays(parseISO(worst.releaseLo), 1)) : null;
+    if (possibleFromLo && possibleFromLo === possibleFrom) possibleFromLo = null;
     blocks.forEach(function (b) {
       b.active = b.convOnly ? false
         : (b.release ? (iso(addDays(parseISO(b.release), 1)) > exam) : true);
@@ -923,6 +971,7 @@
       examDate: exam,
       verdict: verdict,
       possibleFrom: possibleFrom,
+      possibleFromLo: possibleFromLo,
       worst: worst,
       blocks: blocks.sort(function (a, b) { return (b.release || '9') < (a.release || '9') ? -1 : 1; }),
       activeBlocks: blocks.filter(function (b) { return b.active; }),
@@ -971,7 +1020,9 @@
     L.push('○ 응시 업종: ' + indName + (indName === '택시' ? '(일반·개인택시)' : ''));
     L.push('○ 판정: ' + VERDICT_LABEL[res.verdict]);
     if (res.verdict === 'unavailable') {
-      if (res.possibleFrom) L.push('○ 응시 가능 시점: ' + krDate(res.possibleFrom) + ' 이후');
+      if (res.possibleFrom) L.push('○ 응시 가능 시점: ' + (res.possibleFromLo
+        ? krDate(res.possibleFromLo) + ' ~ ' + krDate(res.possibleFrom) + ' 이후 (취소·처분 일자 미상, 말일 기준 보수적 계산)'
+        : krDate(res.possibleFrom) + ' 이후'));
       else L.push('○ 응시 가능 시점: 운전면허 재취득 후');
     } else if (res.verdict === 'check') {
       L.push('○ 잠정 가능 시점: ' + (res.possibleFrom ? krDate(res.possibleFrom) + ' 이후' : '추가 확인 후 결정'));

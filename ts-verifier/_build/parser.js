@@ -69,6 +69,14 @@
       .trim();
   }
   function dot(s) { return s ? String(s).replace(/-/g, '.') : ''; }
+  function pad2(n) { return ('0' + n).slice(-2); }
+  /* 날짜가 있는가 — 일 단위(YYYY-MM-DD) 또는 월 단위(YYYY-MM) */
+  function hasDate(v) { return !!U.parseISO(v) || /^\d{4}-\d{1,2}$/.test(String(v == null ? '' : v).trim()); }
+  /* 화면에 쓰는 날짜 — 월 단위는 「2025.01 (일자 미상)」 */
+  function dateText(v) {
+    if (!v) return '';
+    return /^\d{4}-\d{1,2}$/.test(String(v)) ? dot(v) + ' (일자 미상)' : dot(v);
+  }
   function addMonths(t, n) {
     if (!t) return null;
     var y = t.getFullYear(), m = t.getMonth() + n, d = t.getDate();
@@ -85,16 +93,40 @@
      날짜
      ---------------------------------------------------------------- */
   function findDates(t) {
-    var out = [], m;
-    var re1 = /(\d{2,4})\s*[.\-\/]\s*(\d{1,2})\s*[.\-\/]\s*(\d{1,2})\.?/g;
+    var out = [], m, spans = [];
+    function overlaps(a, b) {
+      for (var i = 0; i < spans.length; i++) if (a < spans[i][1] && b > spans[i][0]) return true;
+      return false;
+    }
+    /* 앞에 다른 숫자가 붙은 숫자는 날짜가 아니다 (「2025년」의 「25년」 금지) */
+    function boundOK(idx) { return idx === 0 || !/\d/.test(t.charAt(idx - 1)); }
+    function mark(idx, len) { spans.push([idx, idx + len]); }
+
+    /* ① 일까지 있는 날짜 — 2021.11.04 · 2021-11-04 · 2021/11/4 */
+    var re1 = /(\d{2,4})\s*[.\-\/]\s*(\d{1,2})\s*[.\-\/]\s*(\d{1,2})\.?(?!\d)/g;
     while ((m = re1.exec(t))) {
+      if (!boundOK(m.index)) continue;
       var y = +m[1];
       if (String(m[1]).length === 2) y += (y < 50 ? 2000 : 1900);
-      pushDate(out, m.index, m[0], y, +m[2], +m[3]);
+      if (pushDate(out, m.index, m[0], y, +m[2], +m[3])) mark(m.index, m[0].length);
     }
+    /* ② 「2025년 1월 5일」 */
     var re2 = /(\d{4})\s*년\s*(\d{1,2})\s*월\s*(\d{1,2})\s*일?/g;
     while ((m = re2.exec(t))) {
-      pushDate(out, m.index, m[0], +m[1], +m[2], +m[3]);
+      if (!boundOK(m.index) || overlaps(m.index, m.index + m[0].length)) continue;
+      if (pushDate(out, m.index, m[0], +m[1], +m[2], +m[3])) mark(m.index, m[0].length);
+    }
+    /* ③ 「2025년 1월」 — 연·월만 적힌 날짜(일자 미상) */
+    var re3 = /(\d{4})\s*년\s*(\d{1,2})\s*월/g;
+    while ((m = re3.exec(t))) {
+      if (!boundOK(m.index) || overlaps(m.index, m.index + m[0].length)) continue;
+      if (pushYM(out, m.index, m[0], +m[1], +m[2])) mark(m.index, m[0].length);
+    }
+    /* ④ 「2025.1」·「2025-1」 — 연·월만 */
+    var re4 = /(\d{4})\s*[.\-\/]\s*(\d{1,2})(?![.\-\/]\s*\d)/g;
+    while ((m = re4.exec(t))) {
+      if (!boundOK(m.index) || overlaps(m.index, m.index + m[0].length)) continue;
+      if (pushYM(out, m.index, m[0], +m[1], +m[2])) mark(m.index, m[0].length);
     }
     out.sort(function (a, b) { return a.idx - b.idx; });
     var seen = {}, uniq = [];
@@ -105,10 +137,17 @@
     return uniq;
   }
   function pushDate(arr, idx, raw, y, mo, d) {
-    if (!(y >= 1950 && y <= 2100) || !(mo >= 1 && mo <= 12) || !(d >= 1 && d <= 31)) return;
+    if (!(y >= 1950 && y <= 2100) || !(mo >= 1 && mo <= 12) || !(d >= 1 && d <= 31)) return false;
     var dt = new Date(y, mo - 1, d);
-    if (dt.getFullYear() !== y || dt.getMonth() !== mo - 1 || dt.getDate() !== d) return;
-    arr.push({ idx: idx, raw: raw, iso: U.iso(dt), y: y, mo: mo, d: d });
+    if (dt.getFullYear() !== y || dt.getMonth() !== mo - 1 || dt.getDate() !== d) return false;
+    arr.push({ idx: idx, raw: raw, iso: U.iso(dt), y: y, mo: mo, d: d, ym: false });
+    return true;
+  }
+  /* 연·월만 있는 날짜 — iso 는 「YYYY-MM」, 판정은 그 달 1일~말일 구간으로 계산한다 */
+  function pushYM(arr, idx, raw, y, mo) {
+    if (!(y >= 1950 && y <= 2100) || !(mo >= 1 && mo <= 12)) return false;
+    arr.push({ idx: idx, raw: raw, iso: y + '-' + pad2(mo), y: y, mo: mo, d: 0, ym: true });
+    return true;
   }
   function dateRole(t, idx, len) {
     var preStart = Math.max(0, idx - 16);
@@ -172,25 +211,36 @@
     return '벌금 ' + (+fine.toFixed(2)).toLocaleString() + '만원';
   }
 
+  /* 날짜(2025년 1월 · 2021.11.04)는 형기가 아니다 — 숫자를 읽기 전에 지운다.
+     지우지 않으면 「2025년 1월」의 「25년 1월」을 「징역 25년 1개월」로 읽는다. */
+  function maskDateText(s) {
+    return String(s == null ? '' : s)
+      .replace(/\d{4}\s*년\s*\d{1,2}\s*월\s*\d{1,2}\s*일?/g, ' ')
+      .replace(/\d{4}\s*년\s*\d{1,2}\s*월/g, ' ')
+      .replace(/\d{4}\s*[.\-\/]\s*\d{1,2}\s*[.\-\/]\s*\d{1,2}\.?(?!\d)/g, ' ')
+      .replace(/\d{4}\s*[.\-\/]\s*\d{1,2}(?![.\-\/]\s*\d)/g, ' ');
+  }
+
   function parseSentence(t) {
+    t = maskDateText(t);
     var s = { type: null, prisonY: 0, prisonM: 0, probYears: 0, fine: 0, text: '', banYears: 0, banMonths: 0 };
     var m;
 
     /* 「취업제한명령 3년」은 징역·집행유예 기간이 아니다 — 먼저 떼어내고 따로 보관한다 */
-    if ((m = /취업\s*제한(?:\s*명령)?\s*(\d{1,2})\s*년(?:\s*(\d{1,2})\s*(?:개월|월))?/.exec(t))) {
+    if ((m = /취업\s*제한(?:\s*명령)?\s*(?<!\d)(\d{1,2})\s*년(?:\s*(\d{1,2})\s*(?:개월|월))?/.exec(t))) {
       s.banYears = +m[1];
       s.banMonths = m[2] ? +m[2] : 0;
     }
     var ts = t.replace(/취업\s*제한(?:\s*명령)?\s*\d{1,2}\s*년(?:\s*\d{1,2}\s*(?:개월|월))?/g, ' ');
 
-    if ((m = /집행\s*유예\s*(\d{1,2})\s*년/.exec(ts))) { s.type = 'probation'; s.probYears = +m[1]; }
+    if ((m = /집행\s*유예\s*(?<!\d)(\d{1,2})\s*년/.exec(ts))) { s.type = 'probation'; s.probYears = +m[1]; }
     else if (/집행\s*유예/.test(ts)) { s.type = 'probation'; s.probYears = 2; }
 
     /* 징역·금고의 형기 — 「2년 6월」처럼 「개월」을 생략한 표기도 읽는다 */
-    if ((m = /(?:징역|금고)\s*(\d{1,2})\s*년(?:\s*(\d{1,2})\s*(?:개월|월))?/.exec(ts))) {
+    if ((m = /(?:징역|금고)\s*(?<!\d)(\d{1,2})\s*년(?:\s*(\d{1,2})\s*(?:개월|월))?/.exec(ts))) {
       s.prisonY = +m[1]; s.prisonM = m[2] ? +m[2] : 0;
       if (s.type !== 'probation') s.type = 'prison';
-    } else if ((m = /(?:징역|금고)\s*(\d{1,2})\s*(?:개월|월)/.exec(ts))) {
+    } else if ((m = /(?:징역|금고)\s*(?<!\d)(\d{1,2})\s*(?:개월|월)/.exec(ts))) {
       s.prisonM = +m[1];
       if (s.type !== 'probation') s.type = 'prison';
     } else if (/징역|금고/.test(ts)) {
@@ -208,7 +258,7 @@
     if (!s.type && /벌금\s*형|벌금형/.test(ts)) s.type = 'fine';
 
     if (!s.type) {
-      if ((m = /(\d{1,2})\s*년\s*(\d{1,2})\s*(?:개월|월)/.exec(ts))) { s.prisonY = +m[1]; s.prisonM = +m[2]; s.type = 'prison'; }
+      if ((m = /(?<!\d)(\d{1,2})\s*년\s*(\d{1,2})\s*(?:개월|월)/.exec(ts))) { s.prisonY = +m[1]; s.prisonM = +m[2]; s.type = 'prison'; }
     }
 
     if (/(기소\s*유예|혐의\s*없음|무죄|불기소|선고\s*유예)/.test(ts)) { s.type = 'none'; s.probYears = 0; }
@@ -471,10 +521,11 @@
     /* --- 날짜 배치 --- */
     var dates = findDates(t);
     dates.forEach(function (d) { d.role = dateRole(t, d.idx, d.raw.length); });
-    out.dates = dates.map(function (d) { return { iso: d.iso, raw: d.raw, role: d.role }; });
-    /* 「시험일·응시일·오늘 날짜」로 읽힌 날짜는 시험 예정일이다 — 범죄·처분 날짜로 쓰지 않는다 */
+    out.dates = dates.map(function (d) { return { iso: d.iso, raw: d.raw, role: d.role, ym: !!d.ym }; });
+    /* 「시험일·응시일·오늘 날짜」로 읽힌 날짜는 시험 예정일이다 — 범죄·처분 날짜로 쓰지 않는다
+       (月까지만 적힌 날짜는 시험일로 쓰지 않는다 — 결격기간 계산은 하루 단위로 해야 한다) */
     out.examDate = '';
-    dates.forEach(function (d) { if (d.role === 'exam' && !out.examDate) out.examDate = d.iso; });
+    dates.forEach(function (d) { if (d.role === 'exam' && !d.ym && !out.examDate) out.examDate = d.iso; });
 
     dates.forEach(function (d) {
       if (!cases.length) return;
@@ -490,13 +541,19 @@
     function placeDate(c, d) {
       var tp = TSV.TYPE[c.type] || {};
       if (d.role === 'exam') return;
+      var ym = !!d.ym;
       if (tp.sentence) {
         if (d.role === 'end') { if (!c.endDate) c.endDate = d.iso; return; }
         if (d.role === 'conf') { if (!c.confDate) c.confDate = d.iso; return; }
         if (!c.endDate) c.endDate = d.iso; else if (!c.confDate) c.confDate = d.iso;
         return;
       }
-      if (tp.conv && d.role === 'conf') { if (!c.convDate) c.convDate = d.iso; else if (!c.date) c.date = d.iso; return; }
+      if (tp.conv && d.role === 'conf') {
+        /* 월까지만 적힌 확정일이면 면허취소일 구간으로 보아 보수적으로 계산한다 */
+        if (ym) { if (!c.date) c.date = d.iso; return; }
+        if (!c.convDate) c.convDate = d.iso; else if (!c.date) c.date = d.iso;
+        return;
+      }
       if (!c.date) c.date = d.iso;
     }
 
@@ -541,7 +598,7 @@
         }
       });
 
-      if (o.type === 'retaliatory_suspend' && o.date && o._months) {
+      if (o.type === 'retaliatory_suspend' && U.parseISO(o.date) && o._months) {
         o.endDate = U.iso(addMonths(U.parseISO(o.date), o._months));
       }
       if (o.type === 'qual_cancel' && o.qualType === 'bus' && industry === 'truck') o.qualType = 'truck';
@@ -562,7 +619,7 @@
           var mo0 = (parsed.sentence.prisonY || 0) * 12 + (parsed.sentence.prisonM || 0);
           if (mo0) c.termMonths = mo0;
         }
-        if (!U.parseISO(c[field])) {
+        if (!hasDate(c[field])) {
           var anchor = isProb ? null : TSV.prisonAnchor(c);
           var N = isProb ? 0 : TSV.yearsForCase(c, industry);
           var settled = false;
@@ -602,7 +659,7 @@
           }
           missing.push(m);
         }
-      } else if (!U.parseISO(c.date)) {
+      } else if (!hasDate(c.date)) {
         /* 형 확정일만 있고 확정일 자체가 이미 시험일 기준 5년을 넘겼으면
            결격기간이 지난 것으로 판정하고, 면허취소일 입력은 선택 사항으로 내린다. */
         var co = TSV.convOnlyInfo(c, today);
@@ -653,7 +710,7 @@
     var extraNotes = [];
     cases.forEach(function (c) {
       if (c.type !== 'drunken_cancel' && c.type !== 'drug_drive_cancel') return;
-      if (U.parseISO(c.date) || !U.parseISO(c.convDate)) return;
+      if (hasDate(c.date) || !U.parseISO(c.convDate)) return;
       var co2 = TSV.convOnlyInfo(c, today);
       if (!co2) return;
       extraNotes.push({
@@ -702,7 +759,7 @@
       if (tp.sentence) {
         facts.push({ k: '형', v: c.sentence === 'probation' ? ('집행유예 ' + (c.probYears || 2) + '년') : ('실형' + (parsed.sentence && parsed.sentence.prisonY ? ' (징역 ' + parsed.sentence.prisonY + '년' + (parsed.sentence.prisonM ? ' ' + parsed.sentence.prisonM + '개월' : '') + ')' : '')) });
         if (c.articles) facts.push({ k: '적용 법조', v: c.articles });
-        facts.push({ k: '형 확정일', v: c.confDate ? dot(c.confDate) : '미확인', miss: !c.confDate });
+        facts.push({ k: '형 확정일', v: c.confDate ? dateText(c.confDate) : '미확인', miss: !c.confDate });
         if (c.sentence !== 'probation' && !tp.noDisqual) {
           var an = TSV.prisonAnchor(c);
           facts.push({
@@ -716,7 +773,7 @@
         var cv = TSV.convOnlyInfo(c, today);
         facts.push({
           k: tp.dateLabel || '처분일',
-          v: c.date ? dot(c.date) : (cv ? '미확인 · 형 확정일 기준 ' + cv.years + '년 경과' : '미확인'),
+          v: c.date ? dateText(c.date) : (cv ? '미확인 · 형 확정일 기준 ' + cv.years + '년 경과' : '미확인'),
           miss: !c.date && !cv
         });
         if (c.convDate) facts.push({ k: '형 확정일', v: dot(c.convDate) });
@@ -732,11 +789,11 @@
       if (c.tag === '면허취소일 확인') {
         return cases.some(function (x) {
           return (x.type === 'drunken_cancel' || x.type === 'drug_drive_cancel')
-            && !U.parseISO(x.date) && !TSV.convOnlyInfo(x, today);
+            && !hasDate(x.date) && !TSV.convOnlyInfo(x, today);
         });
       }
       if (c.tag === '형 확정 확인') {
-        return cases.some(function (x) { return x.type === 'unlicensed_drive' && !U.parseISO(x.date); });
+        return cases.some(function (x) { return x.type === 'unlicensed_drive' && !hasDate(x.date); });
       }
       return true;
     });
@@ -819,7 +876,9 @@
         o.fromLabel = '면허 정지·취소가 끝난 뒤 응시 가능';
       } else if (res.possibleFrom) {
         o.from = res.possibleFrom;
-        o.fromLabel = '<b>' + dot(res.possibleFrom) + '</b>부터 응시 가능';
+        o.fromLabel = res.possibleFromLo
+          ? '<b>' + dot(res.possibleFromLo) + ' ~ ' + dot(res.possibleFrom) + '</b> 이후 응시 가능 (취소·처분 일자 미상)'
+          : '<b>' + dot(res.possibleFrom) + '</b>부터 응시 가능';
       }
       o.basis = b ? ('근거 ' + (b.tag || '') + (b.basis ? ' · ' + b.basis : '')) : (undated ? undated.tag : '');
       return o;
@@ -888,7 +947,7 @@
     resolve: resolve,
     headline: headline,
     probeYears: probeYears,
-    util: { norm: norm, dot: dot, addMonths: addMonths, findDates: findDates, dateRole: dateRole, parseSentence: parseSentence, parseDisp: parseDisp, parseWon: parseWon, fineLabel: fineLabel, detectIndustry: detectIndustry, indLabel: indLabel }
+    util: { norm: norm, dot: dot, dateText: dateText, hasDate: hasDate, pad2: pad2, addMonths: addMonths, findDates: findDates, dateRole: dateRole, parseSentence: parseSentence, parseDisp: parseDisp, parseWon: parseWon, fineLabel: fineLabel, detectIndustry: detectIndustry, indLabel: indLabel }
   };
 
 })(typeof globalThis !== 'undefined' ? globalThis : this);

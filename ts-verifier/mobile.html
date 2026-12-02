@@ -118,24 +118,25 @@ input,select,textarea{font-family:inherit;font-size:inherit;color:inherit}
 .brand-txt{display:flex;flex-direction:column;gap:1px;min-width:0}
 .appname{font-size:15.5px;font-weight:800;letter-spacing:-.03em;white-space:nowrap}
 .brand-sub{font-size:11.5px;font-weight:600;color:var(--ink3);letter-spacing:.01em;white-space:nowrap}
-.topnav{display:flex;align-items:center;gap:4px;margin-left:14px;padding:4px;border-radius:14px;background:rgba(15,27,45,.045)}
+.topnav{display:flex;align-items:center;gap:4px;margin-left:14px;padding:4px;border-radius:14px;background:rgba(15,27,45,.045);flex:none}
 .topnav a{
   padding:8px 14px;border-radius:10px;font-size:13.2px;font-weight:700;color:var(--ink2);
-  letter-spacing:-.02em;transition:background .18s,color .18s,box-shadow .18s;text-decoration:none;white-space:nowrap;
+  letter-spacing:-.02em;transition:background .18s,color .18s,box-shadow .18s;text-decoration:none;white-space:nowrap;flex:none;
 }
 .topnav a:hover{background:#fff;color:var(--ink);text-decoration:none;box-shadow:var(--sh1)}
 .topnav a.is-on{background:#fff;color:var(--brand-2);box-shadow:var(--sh1)}
-.topmeta{margin-left:auto;display:flex;align-items:center;gap:10px}
+.topmeta{margin-left:auto;display:flex;align-items:center;gap:10px;flex:none}
 .meta-pill{
   display:inline-flex;align-items:center;gap:6px;
   padding:7px 12px;border-radius:999px;background:#fff;border:1px solid var(--line);
-  font-size:11.8px;font-weight:700;color:var(--ink3);letter-spacing:-.01em;white-space:nowrap;
+  font-size:11.8px;font-weight:700;color:var(--ink3);letter-spacing:-.01em;white-space:nowrap;flex:none;
 }
 .meta-pill .dot{width:6px;height:6px;border-radius:50%;background:var(--mint);box-shadow:0 0 0 3px rgba(15,185,138,.16)}
-.vswitch{display:flex;gap:3px;padding:4px;border-radius:999px;background:rgba(15,27,45,.055)}
+.vswitch{display:flex;gap:3px;padding:4px;border-radius:999px;background:rgba(15,27,45,.055);flex:none}
 .vswitch a{
   display:inline-flex;align-items:center;gap:5px;padding:6px 12px;border-radius:999px;
   font-size:12.2px;font-weight:750;color:var(--ink3);text-decoration:none;transition:.18s;
+  white-space:nowrap;flex:none;
 }
 .vswitch a:hover{color:var(--ink);text-decoration:none}
 .vswitch a.is-on{background:#fff;color:var(--brand-2);box-shadow:var(--sh1)}
@@ -1032,6 +1033,27 @@ body.layout-mobile .m-acc-b .members{margin-top:2px}
     return new Date(y, m, d);
   }
   function todayISO() { return iso(new Date()); }
+
+  /* 월 단위(YYYY-MM) 기산일 — 연·월만 적힌 날짜는 그 달 1일~말일 구간으로 다룬다.
+     말일 기준 만료일을 release, 1일 기준 만료일을 releaseLo 로 둔다.
+     releaseLo ≥ 시험일 → 어느 날 취소였어도 결격, release < 시험일 → 어느 날이어도 경과,
+     그 사이에 걸치면 일자를 확인해야 한다. */
+  function ymRange(v) {
+    var m = /^(\d{4})-(\d{1,2})$/.exec(String(v == null ? '' : v).trim());
+    if (!m) return null;
+    var y = +m[1], mo = +m[2];
+    if (!(y >= 1950 && y <= 2100) || !(mo >= 1 && mo <= 12)) return null;
+    return { y: y, mo: mo, lo: iso(new Date(y, mo - 1, 1)), hi: iso(new Date(y, mo, 0)) };
+  }
+  /* 기산일 한 점 또는 월 단위 구간 */
+  function startInfo(v) {
+    var r = ymRange(v);
+    if (r) return { lo: r.lo, hi: r.hi, ym: true, label: dotISO(v) };
+    var t = parseISO(v);
+    if (t) return { lo: iso(t), hi: iso(t), ym: false, label: dotISO(v) };
+    return null;
+  }
+  function hasStart(v) { return !!startInfo(v); }
   function krDate(s) {
     var t = parseISO(s);
     if (!t) return '—';
@@ -1238,19 +1260,27 @@ body.layout-mobile .m-acc-b .members{margin-top:2px}
       text: o.text || '',
       note: o.note || '',
       convOnly: !!o.convOnly,
+      ym: !!o.ym,
+      startYM: o.startYM || '',
+      releaseLo: o.releaseLo || null,
       hlBasis: o.hlBasis || ''
     };
     return it;
   }
 
   function block(tag, label, startISO, years, text, note) {
-    var st = parseISO(startISO);
-    var rel = st ? iso(addYears(st, years)) : null;
+    var si = startInfo(startISO);
+    var rel = si ? iso(addYears(parseISO(si.hi), years)) : null;
+    var relLo = si ? iso(addYears(parseISO(si.lo), years)) : null;
     return item({
       level: 'block', tag: tag, label: label,
-      basis: (st ? '기산 ' + startISO : '기산일 미확인') + ' + ' + years + '년',
-      start: startISO || '', years: years, release: rel,
-      text: text, note: note || ''
+      basis: (si ? '기산 ' + (si.ym ? si.label + '(월 단위)' : si.label) : '기산일 미확인') + ' + ' + years + '년',
+      start: si ? si.lo : '', years: years, release: rel, releaseLo: relLo,
+      ym: !!(si && si.ym), startYM: (si && si.ym) ? si.label : '',
+      text: text,
+      note: (note ? note + ' ' : '') + (si && si.ym
+        ? '취소·처분 일자를 월까지만 적어 주셔서 그 달 말일(' + dotISO(si.hi) + ') 기준으로 만료일을 계산했습니다. 일자를 알면 더 정확해집니다.'
+        : '')
     });
   }
 
@@ -1265,7 +1295,7 @@ body.layout-mobile .m-acc-b .members{margin-top:2px}
 
   function convOnlyInfo(c, examDate) {
     if (!c || !CONV_ONLY_YEARS[c.type]) return null;
-    if (parseISO(c.date)) return null;                 // 면허취소일이 있으면 정상 계산
+    if (hasStart(c.date)) return null;                 // 면허취소일이 있으면 정상 계산
     if (!parseISO(c.convDate)) return null;            // 기산점 자체가 없으면 판정 불가
     if (!parseISO(examDate)) return null;
     var need = CONV_ONLY_YEARS[c.type];
@@ -1326,7 +1356,7 @@ body.layout-mobile .m-acc-b .members{margin-top:2px}
      ② 형 확정일 + N 이 시험일 이후면 결격이 확정이며,
      ③ 그 사이에 걸리면 실제 출소일을 확인해야 한다. */
   function prisonAnchor(c) {
-    if (parseISO(c.endDate)) return { start: c.endDate, est: false };
+    if (hasStart(c.endDate)) return { start: c.endDate, est: false };
     var mo = termMonths(c);
     if (!parseISO(c.confDate) || !mo) return null;
     var hi = iso(addMonths(parseISO(c.confDate), mo));
@@ -1425,7 +1455,7 @@ body.layout-mobile .m-acc-b .members{margin-top:2px}
       if (t.id === 'crime_org_114') {
         out.push(item({
           m: 3, level: 'clear', tag: '결격 아님', label: t.short,
-          start: parseISO(startISO) ? startISO : '',
+          start: hasStart(startISO) ? startISO : '',
           text: '형법 제114조(범죄단체가입·활동)·사기(제347조)·범죄수익은닉법은 여객법 제24조 제3항·특정강력범죄법 제2조 열거 죄명에 해당하지 않아 시험응시 결격자가 아닙니다. (단, 폭력행위 등 처벌에 관한 법률 제4조가 적용된 경우만 특강법 제2조 제1항 제6호 결격)'
         }));
         if (fam === 'truck') {
@@ -1474,7 +1504,7 @@ body.layout-mobile .m-acc-b .members{margin-top:2px}
          (버스·화물은 애초에 그 죄로 결격이 아니다). */
       var anch = (isPrison && t.id === 'sexual_offense')
         ? prisonAnchor(c)
-        : (parseISO(startISO) ? { start: startISO, est: false } : null);
+        : (hasStart(startISO) ? { start: startISO, est: false } : null);
 
       if (!anch && t.id !== 'sexual_offense') {
         out.push(item({
@@ -1611,14 +1641,14 @@ body.layout-mobile .m-acc-b .members{margin-top:2px}
     switch (t.id) {
       case 'drunken_cancel':
       case 'drug_drive_cancel': {
-        if (!parseISO(d1)) {
+        if (!hasStart(d1)) {
           var co = convOnlyInfo(c, ctx.examDate);
           if (co) { out.push(convOnlyItem(t, co, fam)); return out; }
           out.push(missingDate(t, '면허취소일')); return out;
         }
         var anchorLabel = '면허취소일';
         var anchor = d1;
-        if (fam === 'truck' && parseISO(c.convDate)) {
+        if (fam === 'truck' && parseISO(c.convDate) && !startInfo(anchor).ym) {
           // 화물법 제9조 제3호는 '면허취소일 또는 형 확정일'을 함께 규정 → 늦은 날 기준(보수적)
           if (c.convDate > anchor) { anchor = c.convDate; anchorLabel = '형 확정일'; }
         }
@@ -1635,7 +1665,7 @@ body.layout-mobile .m-acc-b .members{margin-top:2px}
       }
 
       case 'drunken_suspend': {
-        if (!parseISO(d1)) { out.push(missingDate(t, '정지처분일')); return out; }
+        if (!hasStart(d1)) { out.push(missingDate(t, '정지처분일')); return out; }
         if (fam === 'passenger') {
           out.push(block(art(fam, '제24조 제3항 제4호 가목'), t.short, d1, 3,
             '「도로교통법」 제93조 제1항 제1호(음주운전)에 해당하여 행하여진 운전면허효력 정지처분을 받은 사람은 자격시험일 전 3년간 결격입니다.',
@@ -1650,7 +1680,7 @@ body.layout-mobile .m-acc-b .members{margin-top:2px}
       }
 
       case 'unlicensed_drive': {
-        if (!parseISO(d1)) { out.push(missingDate(t, '형 확정일')); return out; }
+        if (!hasStart(d1)) { out.push(missingDate(t, '형 확정일')); return out; }
         out.push(block(art(fam, '제24조 제3항 제3호 나목', '제9조 제3호 나목'), t.short, d1, 5,
           '운전면허 없이 또는 효력정지 중에 운전하여 벌금형 이상의 형을 선고받은 사람은 형 확정일부터 5년간 결격입니다.',
           '조문에 기산점 명시가 없어 1심 선고일과 형 확정일 사이 해석 여지가 있습니다. 실무는 형 확정일 기준입니다.'));
@@ -1658,14 +1688,14 @@ body.layout-mobile .m-acc-b .members{margin-top:2px}
       }
 
       case 'mass_casualty': {
-        if (!parseISO(d1)) { out.push(missingDate(t, '면허취소일')); return out; }
+        if (!hasStart(d1)) { out.push(missingDate(t, '면허취소일')); return out; }
         out.push(block(art(fam, '제24조 제3항 제3호 다목', '제9조 제3호 다목'), t.short, d1, 5,
           '3명 이상이 사망(사고발생일부터 30일 이내 사망 포함)하거나 20명 이상의 사상자가 발생한 사고를 일으켜 면허가 취소된 경우 취소일부터 5년간 결격입니다.'));
         return out;
       }
 
       case 'accident_cancel': {
-        if (!parseISO(d1)) { out.push(missingDate(t, '면허취소일', true)); return out; }
+        if (!hasStart(d1)) { out.push(missingDate(t, '면허취소일', true)); return out; }
         out.push(item({
           m: 3, level: 'clear', tag: '결격 아님', label: t.short, start: d1,
           text: '운전 중 고의·과실로 교통사고를 일으켜 면허가 취소된 경우(도로교통법 제93조 제1항 제10호)라도, 3명 이상 사망(30일 내 포함)이나 20명 이상 사상의 대형 사고가 아니면 여객법 제24조 제3항 제3호 다목·화물법 제9조 제3호 다목의 결격사유에 해당하지 않습니다. 사고 후 미조치로 함께 취소되었다면 제6호 해당 여부를 따로 확인하십시오.'
@@ -1674,7 +1704,7 @@ body.layout-mobile .m-acc-b .members{margin-top:2px}
       }
 
       case 'reckless_cancel': {
-        if (!parseISO(d1)) { out.push(missingDate(t, '면허취소일')); return out; }
+        if (!hasStart(d1)) { out.push(missingDate(t, '면허취소일')); return out; }
         out.push(block(art(fam, '제24조 제3항 제4호 나목', '제9조 제4호'), t.short, d1, 3,
           '공동위험행위(제93조 제1항 제5호)·난폭운전(제5호의2)으로 운전면허가 취소된 사람은 취소일부터 3년간 결격입니다(화물은 법 제9조 제4호).'));
         return out;
@@ -1689,7 +1719,7 @@ body.layout-mobile .m-acc-b .members{margin-top:2px}
                   : '화물법 제9조에 정지처분 결격 규정이 없어 적용되지 않습니다.') +
                 ' 정지가 이미 끝나 유효한 면허를 보유하고 있으면 응시할 수 있습니다.'
         }));
-        if (!parseISO(d1)) { out.push(missingDate(t, '정지처분일', true)); return out; }
+        if (!hasStart(d1)) { out.push(missingDate(t, '정지처분일', true)); return out; }
         if (parseISO(c.endDate)) {
           if (c.endDate >= ctx.examDate) {
             out.push(item({
@@ -1712,12 +1742,12 @@ body.layout-mobile .m-acc-b .members{margin-top:2px}
           m: 3, level: 'clear', tag: '결격 아님', label: t.short, start: d1,
           text: '사고 후 미조치(제93조 제1항 제6호)로 인한 취소는 여객법 제24조 제3항 제3호 가목(제1호~제4호)·다목(제10호), 제4호 나목(제5호·제5호의2) 어디에도 해당하지 않아 결격사유가 아닙니다. 5년 내 다른 처분·전력이 없는지 확인하십시오.'
         }));
-        if (!parseISO(d1)) { out.push(missingDate(t, '면허취소일', true)); return out; }
+        if (!hasStart(d1)) { out.push(missingDate(t, '면허취소일', true)); return out; }
         return out;
       }
 
       case 'qual_cancel': {
-        if (!parseISO(d1)) { out.push(missingDate(t, '자격취소일')); return out; }
+        if (!hasStart(d1)) { out.push(missingDate(t, '자격취소일')); return out; }
         var qt = c.qualType || ctx.industry;
         var sameSector = (fam === 'truck') ? (qt === 'truck') : (qt === 'bus' || qt === 'taxi');
         if (!sameSector) {
@@ -1739,7 +1769,7 @@ body.layout-mobile .m-acc-b .members{margin-top:2px}
       }
 
       case 'traffic_fine': {
-        if (!parseISO(d1)) { out.push(missingDate(t, '형 확정일', true)); return out; }
+        if (!hasStart(d1)) { out.push(missingDate(t, '형 확정일', true)); return out; }
         out.push(item({
           m: 3, level: 'clear', tag: '결격 아님', label: t.short, start: d1,
           text: '벌금형만으로는 결격사유가 아닙니다(실형·집행유예 아님). 다만 같은 사안으로 기존 운전자격이 취소되었거나, 5년 내 음주·무면허 등 운전면허 처분이 있으면 별도로 판단해야 합니다.'
@@ -1748,7 +1778,7 @@ body.layout-mobile .m-acc-b .members{margin-top:2px}
       }
 
       case 'fine_only': {
-        if (!parseISO(d1)) { out.push(missingDate(t, '형 확정일', true)); return out; }
+        if (!hasStart(d1)) { out.push(missingDate(t, '형 확정일', true)); return out; }
         out.push(item({
           m: 3, level: 'clear', tag: '결격 아님', label: t.short, start: d1,
           text: '금고 이상의 형이 아닌 벌금형만으로는 결격사유가 아닙니다. 다만 같은 사안으로 운전면허 취소·정지 처분이 있었으면 그 처분은 따로 판단합니다(음주취소 5년·음주정지 3년 등).'
@@ -1885,12 +1915,31 @@ body.layout-mobile .m-acc-b .members{margin-top:2px}
     }
 
     /* 최종 판정 */
+    /* 월 단위(YYYY.MM) 기산일 — 만료 구간(1일~말일)이 시험일을 걸치면 일자 확인으로 넘긴다.
+       1일 기준 만료일도 시험일 이후면 어느 날이었어도 결격이고(보수적 확정),
+       말일 기준 만료일도 시험일 이전이면 어느 날이었어도 경과다. */
+    var amb = [];
+    blocks = blocks.filter(function (b) {
+      if (!b.ym || !b.releaseLo || !b.release) return true;
+      if (b.releaseLo >= exam || b.release < exam) return true;
+      amb.push(item({
+        m: 2, level: 'check', tag: '일자 확인', label: b.label + ' — 취소·처분 일자 확인',
+        text: b.startYM + '까지만 적혀 있어 만료일이 ' + dotISO(b.releaseLo) + ' ~ ' + dotISO(b.release) + ' 사이입니다. ' +
+          '그 달 1일이면 ' + dotISO(iso(addDays(parseISO(b.releaseLo), 1))) + '부터, 말일이면 ' +
+          dotISO(iso(addDays(parseISO(b.release), 1))) + '부터 응시할 수 있습니다. 일자를 확인해 주십시오.'
+      }));
+      return false;
+    });
+    checks = checks.concat(amb);
+
     var dated = blocks.filter(function (b) { return b.release && !b.convOnly; });
     var worst = null;
     dated.forEach(function (b) { if (!worst || b.release > worst.release) worst = b; });
     var noDateBlock = blocks.some(function (b) { return !b.release; });
 
     var possibleFrom = worst ? iso(addDays(parseISO(worst.release), 1)) : null;
+    var possibleFromLo = (worst && worst.ym && worst.releaseLo) ? iso(addDays(parseISO(worst.releaseLo), 1)) : null;
+    if (possibleFromLo && possibleFromLo === possibleFrom) possibleFromLo = null;
     blocks.forEach(function (b) {
       b.active = b.convOnly ? false
         : (b.release ? (iso(addDays(parseISO(b.release), 1)) > exam) : true);
@@ -1909,6 +1958,7 @@ body.layout-mobile .m-acc-b .members{margin-top:2px}
       examDate: exam,
       verdict: verdict,
       possibleFrom: possibleFrom,
+      possibleFromLo: possibleFromLo,
       worst: worst,
       blocks: blocks.sort(function (a, b) { return (b.release || '9') < (a.release || '9') ? -1 : 1; }),
       activeBlocks: blocks.filter(function (b) { return b.active; }),
@@ -1957,7 +2007,9 @@ body.layout-mobile .m-acc-b .members{margin-top:2px}
     L.push('○ 응시 업종: ' + indName + (indName === '택시' ? '(일반·개인택시)' : ''));
     L.push('○ 판정: ' + VERDICT_LABEL[res.verdict]);
     if (res.verdict === 'unavailable') {
-      if (res.possibleFrom) L.push('○ 응시 가능 시점: ' + krDate(res.possibleFrom) + ' 이후');
+      if (res.possibleFrom) L.push('○ 응시 가능 시점: ' + (res.possibleFromLo
+        ? krDate(res.possibleFromLo) + ' ~ ' + krDate(res.possibleFrom) + ' 이후 (취소·처분 일자 미상, 말일 기준 보수적 계산)'
+        : krDate(res.possibleFrom) + ' 이후'));
       else L.push('○ 응시 가능 시점: 운전면허 재취득 후');
     } else if (res.verdict === 'check') {
       L.push('○ 잠정 가능 시점: ' + (res.possibleFrom ? krDate(res.possibleFrom) + ' 이후' : '추가 확인 후 결정'));
@@ -2115,6 +2167,14 @@ body.layout-mobile .m-acc-b .members{margin-top:2px}
       .trim();
   }
   function dot(s) { return s ? String(s).replace(/-/g, '.') : ''; }
+  function pad2(n) { return ('0' + n).slice(-2); }
+  /* 날짜가 있는가 — 일 단위(YYYY-MM-DD) 또는 월 단위(YYYY-MM) */
+  function hasDate(v) { return !!U.parseISO(v) || /^\d{4}-\d{1,2}$/.test(String(v == null ? '' : v).trim()); }
+  /* 화면에 쓰는 날짜 — 월 단위는 「2025.01 (일자 미상)」 */
+  function dateText(v) {
+    if (!v) return '';
+    return /^\d{4}-\d{1,2}$/.test(String(v)) ? dot(v) + ' (일자 미상)' : dot(v);
+  }
   function addMonths(t, n) {
     if (!t) return null;
     var y = t.getFullYear(), m = t.getMonth() + n, d = t.getDate();
@@ -2131,16 +2191,40 @@ body.layout-mobile .m-acc-b .members{margin-top:2px}
      날짜
      ---------------------------------------------------------------- */
   function findDates(t) {
-    var out = [], m;
-    var re1 = /(\d{2,4})\s*[.\-\/]\s*(\d{1,2})\s*[.\-\/]\s*(\d{1,2})\.?/g;
+    var out = [], m, spans = [];
+    function overlaps(a, b) {
+      for (var i = 0; i < spans.length; i++) if (a < spans[i][1] && b > spans[i][0]) return true;
+      return false;
+    }
+    /* 앞에 다른 숫자가 붙은 숫자는 날짜가 아니다 (「2025년」의 「25년」 금지) */
+    function boundOK(idx) { return idx === 0 || !/\d/.test(t.charAt(idx - 1)); }
+    function mark(idx, len) { spans.push([idx, idx + len]); }
+
+    /* ① 일까지 있는 날짜 — 2021.11.04 · 2021-11-04 · 2021/11/4 */
+    var re1 = /(\d{2,4})\s*[.\-\/]\s*(\d{1,2})\s*[.\-\/]\s*(\d{1,2})\.?(?!\d)/g;
     while ((m = re1.exec(t))) {
+      if (!boundOK(m.index)) continue;
       var y = +m[1];
       if (String(m[1]).length === 2) y += (y < 50 ? 2000 : 1900);
-      pushDate(out, m.index, m[0], y, +m[2], +m[3]);
+      if (pushDate(out, m.index, m[0], y, +m[2], +m[3])) mark(m.index, m[0].length);
     }
+    /* ② 「2025년 1월 5일」 */
     var re2 = /(\d{4})\s*년\s*(\d{1,2})\s*월\s*(\d{1,2})\s*일?/g;
     while ((m = re2.exec(t))) {
-      pushDate(out, m.index, m[0], +m[1], +m[2], +m[3]);
+      if (!boundOK(m.index) || overlaps(m.index, m.index + m[0].length)) continue;
+      if (pushDate(out, m.index, m[0], +m[1], +m[2], +m[3])) mark(m.index, m[0].length);
+    }
+    /* ③ 「2025년 1월」 — 연·월만 적힌 날짜(일자 미상) */
+    var re3 = /(\d{4})\s*년\s*(\d{1,2})\s*월/g;
+    while ((m = re3.exec(t))) {
+      if (!boundOK(m.index) || overlaps(m.index, m.index + m[0].length)) continue;
+      if (pushYM(out, m.index, m[0], +m[1], +m[2])) mark(m.index, m[0].length);
+    }
+    /* ④ 「2025.1」·「2025-1」 — 연·월만 */
+    var re4 = /(\d{4})\s*[.\-\/]\s*(\d{1,2})(?![.\-\/]\s*\d)/g;
+    while ((m = re4.exec(t))) {
+      if (!boundOK(m.index) || overlaps(m.index, m.index + m[0].length)) continue;
+      if (pushYM(out, m.index, m[0], +m[1], +m[2])) mark(m.index, m[0].length);
     }
     out.sort(function (a, b) { return a.idx - b.idx; });
     var seen = {}, uniq = [];
@@ -2151,10 +2235,17 @@ body.layout-mobile .m-acc-b .members{margin-top:2px}
     return uniq;
   }
   function pushDate(arr, idx, raw, y, mo, d) {
-    if (!(y >= 1950 && y <= 2100) || !(mo >= 1 && mo <= 12) || !(d >= 1 && d <= 31)) return;
+    if (!(y >= 1950 && y <= 2100) || !(mo >= 1 && mo <= 12) || !(d >= 1 && d <= 31)) return false;
     var dt = new Date(y, mo - 1, d);
-    if (dt.getFullYear() !== y || dt.getMonth() !== mo - 1 || dt.getDate() !== d) return;
-    arr.push({ idx: idx, raw: raw, iso: U.iso(dt), y: y, mo: mo, d: d });
+    if (dt.getFullYear() !== y || dt.getMonth() !== mo - 1 || dt.getDate() !== d) return false;
+    arr.push({ idx: idx, raw: raw, iso: U.iso(dt), y: y, mo: mo, d: d, ym: false });
+    return true;
+  }
+  /* 연·월만 있는 날짜 — iso 는 「YYYY-MM」, 판정은 그 달 1일~말일 구간으로 계산한다 */
+  function pushYM(arr, idx, raw, y, mo) {
+    if (!(y >= 1950 && y <= 2100) || !(mo >= 1 && mo <= 12)) return false;
+    arr.push({ idx: idx, raw: raw, iso: y + '-' + pad2(mo), y: y, mo: mo, d: 0, ym: true });
+    return true;
   }
   function dateRole(t, idx, len) {
     var preStart = Math.max(0, idx - 16);
@@ -2218,25 +2309,36 @@ body.layout-mobile .m-acc-b .members{margin-top:2px}
     return '벌금 ' + (+fine.toFixed(2)).toLocaleString() + '만원';
   }
 
+  /* 날짜(2025년 1월 · 2021.11.04)는 형기가 아니다 — 숫자를 읽기 전에 지운다.
+     지우지 않으면 「2025년 1월」의 「25년 1월」을 「징역 25년 1개월」로 읽는다. */
+  function maskDateText(s) {
+    return String(s == null ? '' : s)
+      .replace(/\d{4}\s*년\s*\d{1,2}\s*월\s*\d{1,2}\s*일?/g, ' ')
+      .replace(/\d{4}\s*년\s*\d{1,2}\s*월/g, ' ')
+      .replace(/\d{4}\s*[.\-\/]\s*\d{1,2}\s*[.\-\/]\s*\d{1,2}\.?(?!\d)/g, ' ')
+      .replace(/\d{4}\s*[.\-\/]\s*\d{1,2}(?![.\-\/]\s*\d)/g, ' ');
+  }
+
   function parseSentence(t) {
+    t = maskDateText(t);
     var s = { type: null, prisonY: 0, prisonM: 0, probYears: 0, fine: 0, text: '', banYears: 0, banMonths: 0 };
     var m;
 
     /* 「취업제한명령 3년」은 징역·집행유예 기간이 아니다 — 먼저 떼어내고 따로 보관한다 */
-    if ((m = /취업\s*제한(?:\s*명령)?\s*(\d{1,2})\s*년(?:\s*(\d{1,2})\s*(?:개월|월))?/.exec(t))) {
+    if ((m = /취업\s*제한(?:\s*명령)?\s*(?<!\d)(\d{1,2})\s*년(?:\s*(\d{1,2})\s*(?:개월|월))?/.exec(t))) {
       s.banYears = +m[1];
       s.banMonths = m[2] ? +m[2] : 0;
     }
     var ts = t.replace(/취업\s*제한(?:\s*명령)?\s*\d{1,2}\s*년(?:\s*\d{1,2}\s*(?:개월|월))?/g, ' ');
 
-    if ((m = /집행\s*유예\s*(\d{1,2})\s*년/.exec(ts))) { s.type = 'probation'; s.probYears = +m[1]; }
+    if ((m = /집행\s*유예\s*(?<!\d)(\d{1,2})\s*년/.exec(ts))) { s.type = 'probation'; s.probYears = +m[1]; }
     else if (/집행\s*유예/.test(ts)) { s.type = 'probation'; s.probYears = 2; }
 
     /* 징역·금고의 형기 — 「2년 6월」처럼 「개월」을 생략한 표기도 읽는다 */
-    if ((m = /(?:징역|금고)\s*(\d{1,2})\s*년(?:\s*(\d{1,2})\s*(?:개월|월))?/.exec(ts))) {
+    if ((m = /(?:징역|금고)\s*(?<!\d)(\d{1,2})\s*년(?:\s*(\d{1,2})\s*(?:개월|월))?/.exec(ts))) {
       s.prisonY = +m[1]; s.prisonM = m[2] ? +m[2] : 0;
       if (s.type !== 'probation') s.type = 'prison';
-    } else if ((m = /(?:징역|금고)\s*(\d{1,2})\s*(?:개월|월)/.exec(ts))) {
+    } else if ((m = /(?:징역|금고)\s*(?<!\d)(\d{1,2})\s*(?:개월|월)/.exec(ts))) {
       s.prisonM = +m[1];
       if (s.type !== 'probation') s.type = 'prison';
     } else if (/징역|금고/.test(ts)) {
@@ -2254,7 +2356,7 @@ body.layout-mobile .m-acc-b .members{margin-top:2px}
     if (!s.type && /벌금\s*형|벌금형/.test(ts)) s.type = 'fine';
 
     if (!s.type) {
-      if ((m = /(\d{1,2})\s*년\s*(\d{1,2})\s*(?:개월|월)/.exec(ts))) { s.prisonY = +m[1]; s.prisonM = +m[2]; s.type = 'prison'; }
+      if ((m = /(?<!\d)(\d{1,2})\s*년\s*(\d{1,2})\s*(?:개월|월)/.exec(ts))) { s.prisonY = +m[1]; s.prisonM = +m[2]; s.type = 'prison'; }
     }
 
     if (/(기소\s*유예|혐의\s*없음|무죄|불기소|선고\s*유예)/.test(ts)) { s.type = 'none'; s.probYears = 0; }
@@ -2517,10 +2619,11 @@ body.layout-mobile .m-acc-b .members{margin-top:2px}
     /* --- 날짜 배치 --- */
     var dates = findDates(t);
     dates.forEach(function (d) { d.role = dateRole(t, d.idx, d.raw.length); });
-    out.dates = dates.map(function (d) { return { iso: d.iso, raw: d.raw, role: d.role }; });
-    /* 「시험일·응시일·오늘 날짜」로 읽힌 날짜는 시험 예정일이다 — 범죄·처분 날짜로 쓰지 않는다 */
+    out.dates = dates.map(function (d) { return { iso: d.iso, raw: d.raw, role: d.role, ym: !!d.ym }; });
+    /* 「시험일·응시일·오늘 날짜」로 읽힌 날짜는 시험 예정일이다 — 범죄·처분 날짜로 쓰지 않는다
+       (月까지만 적힌 날짜는 시험일로 쓰지 않는다 — 결격기간 계산은 하루 단위로 해야 한다) */
     out.examDate = '';
-    dates.forEach(function (d) { if (d.role === 'exam' && !out.examDate) out.examDate = d.iso; });
+    dates.forEach(function (d) { if (d.role === 'exam' && !d.ym && !out.examDate) out.examDate = d.iso; });
 
     dates.forEach(function (d) {
       if (!cases.length) return;
@@ -2536,13 +2639,19 @@ body.layout-mobile .m-acc-b .members{margin-top:2px}
     function placeDate(c, d) {
       var tp = TSV.TYPE[c.type] || {};
       if (d.role === 'exam') return;
+      var ym = !!d.ym;
       if (tp.sentence) {
         if (d.role === 'end') { if (!c.endDate) c.endDate = d.iso; return; }
         if (d.role === 'conf') { if (!c.confDate) c.confDate = d.iso; return; }
         if (!c.endDate) c.endDate = d.iso; else if (!c.confDate) c.confDate = d.iso;
         return;
       }
-      if (tp.conv && d.role === 'conf') { if (!c.convDate) c.convDate = d.iso; else if (!c.date) c.date = d.iso; return; }
+      if (tp.conv && d.role === 'conf') {
+        /* 월까지만 적힌 확정일이면 면허취소일 구간으로 보아 보수적으로 계산한다 */
+        if (ym) { if (!c.date) c.date = d.iso; return; }
+        if (!c.convDate) c.convDate = d.iso; else if (!c.date) c.date = d.iso;
+        return;
+      }
       if (!c.date) c.date = d.iso;
     }
 
@@ -2587,7 +2696,7 @@ body.layout-mobile .m-acc-b .members{margin-top:2px}
         }
       });
 
-      if (o.type === 'retaliatory_suspend' && o.date && o._months) {
+      if (o.type === 'retaliatory_suspend' && U.parseISO(o.date) && o._months) {
         o.endDate = U.iso(addMonths(U.parseISO(o.date), o._months));
       }
       if (o.type === 'qual_cancel' && o.qualType === 'bus' && industry === 'truck') o.qualType = 'truck';
@@ -2608,7 +2717,7 @@ body.layout-mobile .m-acc-b .members{margin-top:2px}
           var mo0 = (parsed.sentence.prisonY || 0) * 12 + (parsed.sentence.prisonM || 0);
           if (mo0) c.termMonths = mo0;
         }
-        if (!U.parseISO(c[field])) {
+        if (!hasDate(c[field])) {
           var anchor = isProb ? null : TSV.prisonAnchor(c);
           var N = isProb ? 0 : TSV.yearsForCase(c, industry);
           var settled = false;
@@ -2648,7 +2757,7 @@ body.layout-mobile .m-acc-b .members{margin-top:2px}
           }
           missing.push(m);
         }
-      } else if (!U.parseISO(c.date)) {
+      } else if (!hasDate(c.date)) {
         /* 형 확정일만 있고 확정일 자체가 이미 시험일 기준 5년을 넘겼으면
            결격기간이 지난 것으로 판정하고, 면허취소일 입력은 선택 사항으로 내린다. */
         var co = TSV.convOnlyInfo(c, today);
@@ -2699,7 +2808,7 @@ body.layout-mobile .m-acc-b .members{margin-top:2px}
     var extraNotes = [];
     cases.forEach(function (c) {
       if (c.type !== 'drunken_cancel' && c.type !== 'drug_drive_cancel') return;
-      if (U.parseISO(c.date) || !U.parseISO(c.convDate)) return;
+      if (hasDate(c.date) || !U.parseISO(c.convDate)) return;
       var co2 = TSV.convOnlyInfo(c, today);
       if (!co2) return;
       extraNotes.push({
@@ -2748,7 +2857,7 @@ body.layout-mobile .m-acc-b .members{margin-top:2px}
       if (tp.sentence) {
         facts.push({ k: '형', v: c.sentence === 'probation' ? ('집행유예 ' + (c.probYears || 2) + '년') : ('실형' + (parsed.sentence && parsed.sentence.prisonY ? ' (징역 ' + parsed.sentence.prisonY + '년' + (parsed.sentence.prisonM ? ' ' + parsed.sentence.prisonM + '개월' : '') + ')' : '')) });
         if (c.articles) facts.push({ k: '적용 법조', v: c.articles });
-        facts.push({ k: '형 확정일', v: c.confDate ? dot(c.confDate) : '미확인', miss: !c.confDate });
+        facts.push({ k: '형 확정일', v: c.confDate ? dateText(c.confDate) : '미확인', miss: !c.confDate });
         if (c.sentence !== 'probation' && !tp.noDisqual) {
           var an = TSV.prisonAnchor(c);
           facts.push({
@@ -2762,7 +2871,7 @@ body.layout-mobile .m-acc-b .members{margin-top:2px}
         var cv = TSV.convOnlyInfo(c, today);
         facts.push({
           k: tp.dateLabel || '처분일',
-          v: c.date ? dot(c.date) : (cv ? '미확인 · 형 확정일 기준 ' + cv.years + '년 경과' : '미확인'),
+          v: c.date ? dateText(c.date) : (cv ? '미확인 · 형 확정일 기준 ' + cv.years + '년 경과' : '미확인'),
           miss: !c.date && !cv
         });
         if (c.convDate) facts.push({ k: '형 확정일', v: dot(c.convDate) });
@@ -2778,11 +2887,11 @@ body.layout-mobile .m-acc-b .members{margin-top:2px}
       if (c.tag === '면허취소일 확인') {
         return cases.some(function (x) {
           return (x.type === 'drunken_cancel' || x.type === 'drug_drive_cancel')
-            && !U.parseISO(x.date) && !TSV.convOnlyInfo(x, today);
+            && !hasDate(x.date) && !TSV.convOnlyInfo(x, today);
         });
       }
       if (c.tag === '형 확정 확인') {
-        return cases.some(function (x) { return x.type === 'unlicensed_drive' && !U.parseISO(x.date); });
+        return cases.some(function (x) { return x.type === 'unlicensed_drive' && !hasDate(x.date); });
       }
       return true;
     });
@@ -2865,7 +2974,9 @@ body.layout-mobile .m-acc-b .members{margin-top:2px}
         o.fromLabel = '면허 정지·취소가 끝난 뒤 응시 가능';
       } else if (res.possibleFrom) {
         o.from = res.possibleFrom;
-        o.fromLabel = '<b>' + dot(res.possibleFrom) + '</b>부터 응시 가능';
+        o.fromLabel = res.possibleFromLo
+          ? '<b>' + dot(res.possibleFromLo) + ' ~ ' + dot(res.possibleFrom) + '</b> 이후 응시 가능 (취소·처분 일자 미상)'
+          : '<b>' + dot(res.possibleFrom) + '</b>부터 응시 가능';
       }
       o.basis = b ? ('근거 ' + (b.tag || '') + (b.basis ? ' · ' + b.basis : '')) : (undated ? undated.tag : '');
       return o;
@@ -2934,7 +3045,7 @@ body.layout-mobile .m-acc-b .members{margin-top:2px}
     resolve: resolve,
     headline: headline,
     probeYears: probeYears,
-    util: { norm: norm, dot: dot, addMonths: addMonths, findDates: findDates, dateRole: dateRole, parseSentence: parseSentence, parseDisp: parseDisp, parseWon: parseWon, fineLabel: fineLabel, detectIndustry: detectIndustry, indLabel: indLabel }
+    util: { norm: norm, dot: dot, dateText: dateText, hasDate: hasDate, pad2: pad2, addMonths: addMonths, findDates: findDates, dateRole: dateRole, parseSentence: parseSentence, parseDisp: parseDisp, parseWon: parseWon, fineLabel: fineLabel, detectIndustry: detectIndustry, indLabel: indLabel }
   };
 
 })(typeof globalThis !== 'undefined' ? globalThis : this);
@@ -3011,7 +3122,7 @@ body.layout-mobile .m-acc-b .members{margin-top:2px}
       if (Array.isArray(o.cases)) {
         S.cases = o.cases.filter(function (c) {
           if (!c || !c.manual || !c.type || !TSV.TYPE[c.type]) return false;
-          return !!(U.parseISO(c.date) || U.parseISO(c.confDate) || U.parseISO(c.endDate) || c.convDate);
+          return !!(U.parseISO(c.date) || /^\d{4}-\d{1,2}$/.test(String(c.date || '')) || U.parseISO(c.confDate) || U.parseISO(c.endDate) || c.convDate);
         });
       }
       if (typeof o.reason === 'string') S.reason = o.reason;
@@ -3136,9 +3247,15 @@ body.layout-mobile .m-acc-b .members{margin-top:2px}
     return '<span style="color:var(--ink3);font-weight:800">·</span>';
   }
   function dateField(label, bind, val, hint) {
+    /* 「2025년 1월」처럼 일자 없이 인식된 날짜는 date 입력칸에 넣을 수 없으므로
+       칸은 비우고, 무엇으로 읽었는지 아래에 적어 준다. */
+    var ym = /^\d{4}-\d{1,2}$/.test(String(val || ''));
+    var note = ym
+      ? dotDate(val) + ' (월 단위)로 인식해 그 달 1일~말일 구간으로 계산했습니다. 일자를 넣으면 더 정확해집니다.' + (hint ? ' ' + hint : '')
+      : hint;
     return '<div class="field"><span>' + esc(label) + '</span>' +
-      '<input type="date" data-bind="' + bind + '" value="' + esc(val || '') + '">' +
-      (hint ? '<span class="note" style="display:block;margin-top:4px">' + esc(hint) + '</span>' : '') +
+      '<input type="date" data-bind="' + bind + '" value="' + esc(ym ? '' : (val || '')) + '">' +
+      (note ? '<span class="note" style="display:block;margin-top:4px">' + esc(note) + '</span>' : '') +
       '</div>';
   }
   function selectField(label, bind, opts, val) {
@@ -3348,7 +3465,7 @@ body.layout-mobile .m-acc-b .members{margin-top:2px}
         var cls = i.level === 'block' ? 'red' : (i.level === 'check' ? 'amber' : 'green');
         h += '<div class="lawrow"><span class="tag ' + cls + '">' + (i.level === 'block' ? '결격' : (i.level === 'check' ? '확인' : '경과')) + '</span>' +
           '<div style="min-width:0"><b>' + esc(i.label || i.tag) + '</b> — ' + esc(i.tag || '') +
-          '<br><span class="note">' + (i.start ? '기산 ' + esc(dotDate(i.start)) : '기산일 미확인') + (i.years ? ' + ' + i.years + '년' : '') +
+          '<br><span class="note">' + (i.start ? '기산 ' + esc(dotDate(i.startYM || i.start)) + (i.startYM ? ' (월 단위)' : '') : '기산일 미확인') + (i.years ? ' + ' + i.years + '년' : '') +
           (i.release ? ' → <b>' + esc(dotDate(i.release)) + '</b> 만료' : '') + '</span></div></div>';
       });
     } else {
@@ -3713,7 +3830,8 @@ body.layout-mobile .m-acc-b .members{margin-top:2px}
     }
     if (p.sentence && p.sentence.text) chips.push('<span class="chip b">' + esc(p.sentence.text) + '</span>');
     (p.dates || []).forEach(function (d) {
-      chips.push('<span class="chip">📅 ' + esc(dotDate(d.iso)) + (d.role ? ' · ' + esc(ROLE_LABEL[d.role] || '') : '') + '</span>');
+      chips.push('<span class="chip">📅 ' + esc(dotDate(d.iso)) + (d.ym ? ' (월 단위)' : '') +
+        (d.role ? ' · ' + esc(ROLE_LABEL[d.role] || '') : '') + '</span>');
     });
     if (!chips.length) {
       box.innerHTML = '<div class="pv"><span class="k">인식</span><span class="note">사유·처분·날짜를 읽는 중입니다.</span></div>';

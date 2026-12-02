@@ -19,7 +19,7 @@ PC와 모바일 화면을 분리했고, 두 화면은 같은 판정 엔진을 �
 
 ```bash
 python3 ts-verifier/_build/build.py     # pc.html · mobile.html · index.html 생성
-python3 outputs/tests/ts-verifier-test.py ts-verifier/pc.html      # 83건 로직 테스트
+python3 outputs/tests/ts-verifier-test.py ts-verifier/pc.html      # 96건 로직 테스트 (연·월 날짜 13건 포함)
 python3 outputs/tests/browser-check-v2.py                          # Chromium 실조작 검증
 ```
 
