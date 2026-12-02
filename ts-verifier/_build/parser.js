@@ -582,10 +582,10 @@
       mk('mass_casualty', hits.mass.pos, '대형 사고 면허취소');
     }
 
-    if (!cases.length && (disp.kind || hasSentence || sent.type === 'fine')) {
+    if (!cases.length && !out.licenseStatus && (disp.kind || hasSentence || sent.type === 'fine')) {
       out.checks.push({ tag: '사유 불명', label: '사유 확인', text: '처분·형량은 읽었지만 사유(죄명)를 확인하지 못했습니다. 음주운전·무면허·뺑소니·성범죄 등 사유를 함께 적어 주십시오.' });
     }
-    if (!cases.length && !disp.kind && !sent.type) {
+    if (!cases.length && !out.licenseStatus && !disp.kind && !sent.type) {
       out.unmatched.push('사유를 인식하지 못했습니다.');
       out.checks.push({ tag: '입력 확인', label: '사유 미인식', text: '입력한 문장에서 사유·처분·날짜를 찾지 못했습니다. 예: 「음주운전 면허취소 2021.9.10」처럼 사유와 처분, 날짜를 함께 적어 주십시오.' });
     }

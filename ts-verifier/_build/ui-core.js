@@ -559,6 +559,9 @@
 
   /* ---------------- 세부 조건 (좌측 옵션) ---------------- */
   function detailFormHTML() {
+    var expNeedText = function () {
+      return S.industry === 'truck' ? '운전경력 2년 이상(사업용 운전경력이 있으면 1년 이상)' : '운전경력 1년 이상';
+    };
     var h = '';
     h += '<label class="lb" style="margin-top:0">현재 운전면허 상태</label>';
     h += '<div class="seg">';
@@ -568,13 +571,13 @@
     h += '<button type="button" class="' + (S.license.status === 'none' ? 'is-on warn' : '') + '" data-act="lic" data-val="none">미보유</button>';
     h += '</div>';
     if (S.license.status === 'none') {
-      h += '<p class="note" style="margin-top:8px;color:var(--rose)">현재 운전면허가 없어 응시할 수 없습니다. 운전면허를 취득하고 운전경력 요건(1년 이상)을 채운 뒤 응시하세요.</p>';
+      h += '<p class="note" style="margin-top:8px;color:var(--rose)">현재 운전면허가 없어 응시할 수 없습니다. 운전면허를 취득하고 ' + expNeedText() + '을 채운 뒤 응시하세요.</p>';
     }
     if (S.license.status === 'suspended') {
       h += '<div style="margin-top:10px">' + dateField('정지 종료일', 'license.suspendEnd', S.license.suspendEnd, '정지 기간이 끝나야 응시할 수 있습니다.') + '</div>';
     }
     if (S.license.status === 'revoked') {
-      h += '<p class="note" style="margin-top:8px;color:var(--rose)">면허를 다시 취득한 뒤 응시할 수 있습니다. 재취득 후 운전경력 요건(1년 이상)도 확인하세요.</p>';
+      h += '<p class="note" style="margin-top:8px;color:var(--rose)">면허를 다시 취득한 뒤 응시할 수 있습니다. 재취득 후 ' + expNeedText() + '도 확인하세요.</p>';
     }
     if (S.industry === 'truck') {
       h += '<label class="toggle" style="margin-top:12px"><input type="checkbox" data-bind="parcel"' + (S.parcel ? ' checked' : '') +
