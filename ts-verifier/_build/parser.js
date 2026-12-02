@@ -354,6 +354,23 @@
     return { key: null, word: '' };
   }
 
+  /* 현재 운전면허 상태 — 과거 처분·죄명(「면허취소 2021.9.10」, 「무면허운전」)이 아니라
+     지금의 상태를 말하는 표현만 읽는다. 「면허 없이 운전」은 과거 무면허 운전죄이므로 제외. */
+  function detectLicense(t) {
+    var none = /(?:운전\s*)?면허(?:가|는|도|를)?\s*없(?!이)|(?:운전\s*)?면허\s*(?:없음|미보유|미취득)/.test(t)
+      || /(?:운전\s*)?면허(?:가|는)?\s*(?:실효|효력\s*상실)/.test(t)
+      || /(?:현재|지금)[^.]{0,8}무면허/.test(t)
+      || /무면허\s*상태/.test(t);
+    if (none) return 'none';
+    var revoked = /(?:운전\s*)?면허[^.]{0,4}취소(?:된)?\s*(?:상태|중)/.test(t)
+      || /(?:현재|지금)[^.]{0,10}면허[^.]{0,6}취소/.test(t);
+    if (revoked) return 'revoked';
+    var suspended = /(?:운전\s*)?면허[^.]{0,4}정지\s*(?:중|상태)/.test(t)
+      || /(?:현재|지금)[^.]{0,10}면허[^.]{0,6}정지/.test(t);
+    if (suspended) return 'suspended';
+    return null;
+  }
+
   /* ----------------------------------------------------------------
      파싱 본체
      ---------------------------------------------------------------- */
@@ -378,9 +395,7 @@
     out.industryWord = ind.word;
     out.parcel = /택배/.test(t);
 
-    if (/(현재|지금)[^.]{0,10}면허[^.]{0,6}(정지|취소)/.test(t) || /면허\s*(정지|취소)\s*(중|상태)/.test(t)) {
-      out.licenseStatus = /취소/.test(t) ? 'revoked' : 'suspended';
-    }
+    out.licenseStatus = detectLicense(t);
 
     var sent = parseSentence(t, +String(today).slice(0, 4));
     var disp = parseDisp(t);
@@ -847,6 +862,13 @@
         if (c.convDate) facts.push({ k: '형 확정일', v: dot(c.convDate) });
       }
     });
+    if (parsed.licenseStatus) {
+      facts.push({
+        k: '현재 면허',
+        v: parsed.licenseStatus === 'none' ? '없음(미보유)'
+          : (parsed.licenseStatus === 'suspended' ? '정지 중' : '취소 상태')
+      });
+    }
     if (parsed.disp && parsed.disp.months) facts.push({ k: '정지기간', v: parsed.disp.months + '개월' });
     if (parsed.sentence && parsed.sentence.fine) facts.push({ k: '벌금', v: fineLabel(parsed.sentence.fine).replace(/^벌금\s*/, '') });
     if (parsed.forfeit) facts.push({ k: '추징', v: '있음 — 벌금 아님(결격 영향 없음)' });
@@ -924,10 +946,13 @@
       var dated = act.filter(function (x) { return !!x.release; });
       dated.sort(function (a, b) { return a.release < b.release ? 1 : -1; });
       var undated = act.filter(function (x) { return !x.release; })[0];
+      var licNo = act.filter(function (x) { return x.license === 'none'; })[0];
       var b = dated[0] || null;
       var suspCheck = (res.checks || []).filter(function (c) { return /정지 종료일|면허 정지/.test((c.tag || '') + (c.label || '')); })[0];
       var need = '';
-      if (suspCheck && (!b || b.release > res.examDate)) {
+      if (licNo) {
+        need = '운전면허 없음' + (b ? ' · 결격기간 중' : '');
+      } else if (suspCheck && (!b || b.release > res.examDate)) {
         need = '면허정지 기간 중';
       } else if (undated) {
         need = /정지/.test(undated.label || '') ? '면허정지 기간 중' : '면허 재취득 필요';
@@ -938,7 +963,14 @@
       }
       o.main = '시험응시 결격' + (need ? ' · ' + need : '');
       o.badge = o.main;
-      if (suspCheck && need === '면허정지 기간 중') {
+      if (licNo) {
+        if (b && res.possibleFrom) {
+          o.from = res.possibleFrom;
+          o.fromLabel = '<b>' + dot(res.possibleFrom) + '</b>부터 응시 가능 (운전면허 취득·운전경력 충족 후)';
+        } else {
+          o.fromLabel = '운전면허 취득·운전경력 요건 충족 후 응시 가능';
+        }
+      } else if (suspCheck && need === '면허정지 기간 중') {
         o.fromLabel = '정지가 끝난 뒤 응시 가능 (정지 종료일 확인 필요)';
       } else if (undated) {
         o.fromLabel = '면허 정지·취소가 끝난 뒤 응시 가능';
@@ -949,6 +981,7 @@
           : '<b>' + dot(res.possibleFrom) + '</b>부터 응시 가능';
       }
       o.basis = b ? ('근거 ' + (b.tag || '') + (b.basis ? ' · ' + b.basis : '')) : (undated ? undated.tag : '');
+      if (licNo && !b) o.basis = '근거 ' + ((undated && undated.tag) || '') + ' · 현재 운전면허 미보유';
       return o;
     }
 

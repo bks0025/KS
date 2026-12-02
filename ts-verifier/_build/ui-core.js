@@ -20,6 +20,8 @@
     examDate: U.todayISO(),
     examTouched: false,
     license: { status: 'valid', suspendEnd: '' },
+    licTouched: false,
+    licSeen: '',
     parcel: false,
     docs: {},
     cases: [],
@@ -34,6 +36,7 @@
   var LAY = null;
   var MODEL = null;
   var LAST = null;
+  var licDirty = false;   /* 파싱으로 면허 상태가 바뀌면 세부 조건 버튼도 다시 그린다 */
   var OPEN = { team: true, law: false, ref: false, notice: true, detail: false, report: false };
 
   /* 사유 문장이 바뀌면 위치로만 매기는 보정(ov)·삭제(removed) 키는 의미를 잃는다.
@@ -64,6 +67,8 @@
       S.examDate = U.todayISO();
       S.examTouched = false;
       if (o.license && o.license.status) S.license = { status: o.license.status, suspendEnd: o.license.suspendEnd || '' };
+      S.licTouched = !!o.licTouched;
+      S.licSeen = o.licSeen || '';
       if (o.docs && typeof o.docs === 'object') S.docs = o.docs;
       if (Array.isArray(o.cases)) {
         S.cases = o.cases.filter(function (c) {
@@ -176,7 +181,24 @@
     }
     var r0 = parsedCtx();
     if (!S.indTouched && r0.industry && r0.industry !== S.industry) S.industry = r0.industry;
-    if (r0.licenseStatus) S.license.status = r0.licenseStatus;
+    /* 문장이 현재 면허 상태를 말하면 그대로 반영한다(「운전면허 없는 상태」 등).
+       사용자가 세부 조건에서 직접 고른 경우(licTouched)에는 그 선택을 유지하되,
+       문장이 말하는 상태 자체가 바뀌면 파싱 결과를 다시 적용한다. */
+    var ls = r0.licenseStatus || null;
+    if (ls) {
+      if (ls !== S.licSeen) { S.licTouched = false; S.licSeen = ls; }
+      if (!S.licTouched) {
+        if (S.license.status !== ls) licDirty = true;
+        S.license.status = ls;
+        if (ls !== 'suspended') S.license.suspendEnd = '';
+      }
+    } else if (S.licSeen) {
+      S.licSeen = '';
+      if (!S.licTouched) {
+        if (S.license.status !== 'valid') licDirty = true;
+        S.license = { status: 'valid', suspendEnd: '' };
+      }
+    }
     if (r0.parcel && !S.parcel) S.parcel = true;
     syncCases(r0);
     LAST = r0;
@@ -542,8 +564,12 @@
     h += '<div class="seg">';
     h += '<button type="button" class="' + (S.license.status === 'valid' ? 'is-on' : '') + '" data-act="lic" data-val="valid">유효</button>';
     h += '<button type="button" class="' + (S.license.status === 'suspended' ? 'is-on' : '') + '" data-act="lic" data-val="suspended">정지 중</button>';
-    h += '<button type="button" class="' + (S.license.status === 'revoked' ? 'is-on warn' : '') + '" data-act="lic" data-val="revoked">취소·결격</button>';
+    h += '<button type="button" class="' + (S.license.status === 'revoked' ? 'is-on warn' : '') + '" data-act="lic" data-val="revoked">취소</button>';
+    h += '<button type="button" class="' + (S.license.status === 'none' ? 'is-on warn' : '') + '" data-act="lic" data-val="none">미보유</button>';
     h += '</div>';
+    if (S.license.status === 'none') {
+      h += '<p class="note" style="margin-top:8px;color:var(--rose)">현재 운전면허가 없어 응시할 수 없습니다. 운전면허를 취득하고 운전경력 요건(1년 이상)을 채운 뒤 응시하세요.</p>';
+    }
     if (S.license.status === 'suspended') {
       h += '<div style="margin-top:10px">' + dateField('정지 종료일', 'license.suspendEnd', S.license.suspendEnd, '정지 기간이 끝나야 응시할 수 있습니다.') + '</div>';
     }
@@ -792,6 +818,15 @@
     var m = model();
     MODEL = m;
     save();
+    if (licDirty) {
+      licDirty = false;
+      var dp = root.document.getElementById('detailPanel');
+      if (dp) {
+        dp.innerHTML = detailFormHTML();
+        var acc = root.document.getElementById('accDetail');
+        if (acc && OPEN.detail) acc.open = true;
+      }
+    }
     if (LAY && LAY.paint) LAY.paint(kind, m);
     updatePreview();
   }
@@ -829,6 +864,9 @@
       refresh('all');
     } else if (act === 'lic') {
       S.license.status = el.getAttribute('data-val');
+      S.licTouched = true;
+      S.licSeen = S.licSeen || S.license.status;
+      if (S.license.status !== 'suspended') S.license.suspendEnd = '';
       refresh('detail');
     } else if (act === 'analyze') {
       S.indTouched = false;
@@ -837,6 +875,7 @@
     } else if (act === 'example') {
       S.reason = el.getAttribute('data-val') || '';
       S.indTouched = false;
+      S.licTouched = false;
       dropStaleEdits();
       var ta = root.document.getElementById('reasonInput');
       if (ta) ta.value = S.reason;
@@ -883,6 +922,7 @@
       try { localStorage.removeItem(KEY); } catch (e) {}
       S.industry = 'bus'; S.examDate = U.todayISO(); S.examTouched = false;
       S.license = { status: 'valid', suspendEnd: '' };
+      S.licTouched = false; S.licSeen = '';
       S.parcel = false; S.docs = {}; S.cases = []; S.seq = 1;
       S.reason = ''; S.ov = {}; S.removed = {}; S.indTouched = false;
       OPEN.opt = false; S.optOpen = false;
@@ -963,7 +1003,10 @@
   var liveTimer = null;
   function onReasonInput(el) {
     var next = el.value;
-    if (next !== S.reason) dropStaleEdits();
+    if (next !== S.reason) {
+      dropStaleEdits();
+      S.licTouched = false;   /* 문장을 고쳤으니 면허 상태도 다시 파싱해 반영한다 */
+    }
     S.reason = next;
     save();
     updatePreview();

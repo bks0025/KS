@@ -276,7 +276,8 @@
       ym: !!o.ym,
       startYM: o.startYM || '',
       releaseLo: o.releaseLo || null,
-      hlBasis: o.hlBasis || ''
+      hlBasis: o.hlBasis || '',
+      license: o.license || ''
     };
     return it;
   }
@@ -838,7 +839,15 @@
     /* ① 기초자료·면허 확인관 */
     var lic = input.license || {};
     var licStatus = lic.status || 'valid';
-    if (licStatus === 'revoked') {
+    if (licStatus === 'none') {
+      items.push(item({
+        m: 1, level: 'block', license: 'none',
+        tag: ctx.family === 'truck' ? '화물법 제8조 제1항 제1호' : '여객법 시행규칙 제49조 제1항 제1호',
+        label: '운전면허 없음 (응시 불가)',
+        text: '현재 유효한 운전면허가 없어 자격시험 응시 요건(면허 보유 및 운전경력)을 충족하지 못합니다. 운전면허를 취득하고 운전경력 요건(1년 이상)을 채운 뒤 응시하십시오.',
+        release: null, noDate: true
+      }));
+    } else if (licStatus === 'revoked') {
       items.push(item({
         m: 1, level: 'block', tag: ctx.family === 'truck' ? '화물법 제8조 제1항 제1호' : '여객법 시행규칙 제49조 제1항 제1호',
         label: '면허 취소 상태',
@@ -1019,11 +1028,13 @@
     L.push('○ 응시 예정일: ' + krDate(res.examDate));
     L.push('○ 응시 업종: ' + indName + (indName === '택시' ? '(일반·개인택시)' : ''));
     L.push('○ 판정: ' + VERDICT_LABEL[res.verdict]);
+    var licNo = (res.items || []).filter(function (i) { return i.license === 'none'; })[0];
+    if (licNo) L.push('○ 운전면허: 현재 미보유 (운전면허 취득·운전경력 요건 충족 필요)');
     if (res.verdict === 'unavailable') {
       if (res.possibleFrom) L.push('○ 응시 가능 시점: ' + (res.possibleFromLo
         ? krDate(res.possibleFromLo) + ' ~ ' + krDate(res.possibleFrom) + ' 이후 (취소·처분 일자 미상, 말일 기준 보수적 계산)'
-        : krDate(res.possibleFrom) + ' 이후'));
-      else L.push('○ 응시 가능 시점: 운전면허 재취득 후');
+        : krDate(res.possibleFrom) + ' 이후') + (licNo ? ' — 운전면허 취득·운전경력 요건(1년 이상) 충족 후' : ''));
+      else L.push('○ 응시 가능 시점: ' + (licNo ? '운전면허 취득·운전경력 요건 충족 후' : '운전면허 재취득 후'));
     } else if (res.verdict === 'check') {
       L.push('○ 잠정 가능 시점: ' + (res.possibleFrom ? krDate(res.possibleFrom) + ' 이후' : '추가 확인 후 결정'));
     }
@@ -1033,6 +1044,11 @@
     if (res.activeBlocks.length) {
       L.push(' [결격 중]');
       res.activeBlocks.forEach(function (b) {
+        if (b.license === 'none') {
+          L.push('  - ' + b.label + ': 현재 유효한 운전면허 미보유 — 운전면허 취득·운전경력 요건 충족 필요' +
+          '\n    근거: ' + b.tag);
+          return;
+        }
         L.push('  - ' + b.label + ': ' + (b.release ? '결격기간 만료 ' + krDate(b.release) + ' (' + b.basis + ')' : '기산일 확인 필요')
           + '\n    근거: ' + b.tag + (b.note ? ' / ' + b.note : ''));
       });
@@ -1064,7 +1080,8 @@
     } else if (res.verdict === 'unavailable') {
       L.push('  현재는 결격사유에 해당하여 응시하실 수 없습니다.');
       if (res.possibleFrom) L.push('  ' + krDate(res.possibleFrom) + ' 이후에 응시하실 수 있으니, 그 이후 접수해 주시기 바랍니다.');
-      else L.push('  운전면허를 다시 취득하신 뒤 응시하실 수 있습니다.');
+      else if (!licNo) L.push('  운전면허를 다시 취득하신 뒤 응시하실 수 있습니다.');
+      if (licNo) L.push('  현재 운전면허가 없으므로, 결격기간이 끝난 뒤 운전면허를 취득하고 운전경력 요건(1년 이상)을 충족해야 실제 응시가 가능합니다.');
       L.push('  결격기간은 시험일(접수일이 아닌 시험 실시일)을 기준으로 계산합니다.');
     } else {
       L.push('  제출된 자료만으로는 판정이 어려워 추가 확인이 필요합니다.');
