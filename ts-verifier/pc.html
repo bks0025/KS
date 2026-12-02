@@ -2204,8 +2204,25 @@ body.layout-pc #reasonInput:focus{background:#fff}
   /* ----------------------------------------------------------------
      날짜
      ---------------------------------------------------------------- */
-  function findDates(t) {
+  /* ----------------------------------------------------------------
+     날짜로 읽지 말아야 하는 두 자리 연도 — 「징역 12년 6월」 같은 형기·기간
+     ---------------------------------------------------------------- */
+  /* 바로 앞에 형기·기간 낱말이 붙어 있으면 그 숫자는 기간이지 날짜가 아니다.
+     「징역 25년 1월」은 2025년 1월이 아니라 징역 25년 1개월이다. */
+  var PERIOD_CTX = /(징역|금고|집행\s*유예|유예|취업\s*제한|보호\s*관찰|사회\s*봉사|수강\s*명령|정지|결격|벌금|선고|가석방|형기|복역)\s*$/;
+  function periodCtx(t, idx) { return PERIOD_CTX.test(t.slice(Math.max(0, idx - 12), idx)); }
+  /* 두 자리 연도 → 네 자리 (00~49 = 2000~2049, 50~99 = 1950~1999) */
+  function yearNum(tok) {
+    var s = String(tok), n = +s;
+    return s.length === 4 ? n : (n < 50 ? 2000 + n : 1900 + n);
+  }
+  var REL_YEAR = { '재작년': -2, '작년': -1, '올해': 0, '금년': 0, '금년도': 0, '당해': 0, '당년': 0 };
+  /* 「25.01」 뒤에 붙으면 날짜가 아닌 단위 (15.5톤·0.05%·12.5개월) */
+  var NOT_DATE_AFTER = /^(톤|년|개월|개|월|일|명|원|초|분|시간|%|km|kg|cc|L|ℓ|리터|미터|배|점|조|항|호)/i;
+
+  function findDates(t, baseYear) {
     var out = [], m, spans = [];
+    baseYear = +baseYear || +(String(U.todayISO()).slice(0, 4));
     function overlaps(a, b) {
       for (var i = 0; i < spans.length; i++) if (a < spans[i][1] && b > spans[i][0]) return true;
       return false;
@@ -2213,32 +2230,54 @@ body.layout-pc #reasonInput:focus{background:#fff}
     /* 앞에 다른 숫자가 붙은 숫자는 날짜가 아니다 (「2025년」의 「25년」 금지) */
     function boundOK(idx) { return idx === 0 || !/\d/.test(t.charAt(idx - 1)); }
     function mark(idx, len) { spans.push([idx, idx + len]); }
+    /* 네 자리 연도는 그대로, 두 자리 연도는 형기 앞낱말이 없을 때만 날짜로 본다 */
+    function yearOK(idx, tok) { return String(tok).length === 4 || !periodCtx(t, idx); }
 
-    /* ① 일까지 있는 날짜 — 2021.11.04 · 2021-11-04 · 2021/11/4 */
+    /* ① 일까지 있는 날짜 — 2021.11.04 · 21.11.04 · 2021-11-04 · 2021/11/4 */
     var re1 = /(\d{2,4})\s*[.\-\/]\s*(\d{1,2})\s*[.\-\/]\s*(\d{1,2})\.?(?!\d)/g;
     while ((m = re1.exec(t))) {
       if (!boundOK(m.index)) continue;
-      var y = +m[1];
-      if (String(m[1]).length === 2) y += (y < 50 ? 2000 : 1900);
+      var y = yearNum(m[1]);
       if (pushDate(out, m.index, m[0], y, +m[2], +m[3])) mark(m.index, m[0].length);
     }
-    /* ② 「2025년 1월 5일」 */
-    var re2 = /(\d{4})\s*년\s*(\d{1,2})\s*월\s*(\d{1,2})\s*일?/g;
+    /* ② 「2025년 1월 5일」·「25년 1월 5일」·「'25년 1월 15일」 */
+    var re2 = /(\d{4}|\d{2})\s*년\s*(\d{1,2})\s*월\s*(\d{1,2})\s*일?/g;
     while ((m = re2.exec(t))) {
       if (!boundOK(m.index) || overlaps(m.index, m.index + m[0].length)) continue;
-      if (pushDate(out, m.index, m[0], +m[1], +m[2], +m[3])) mark(m.index, m[0].length);
+      if (!yearOK(m.index, m[1])) continue;
+      if (pushDate(out, m.index, m[0], yearNum(m[1]), +m[2], +m[3])) mark(m.index, m[0].length);
     }
-    /* ③ 「2025년 1월」 — 연·월만 적힌 날짜(일자 미상) */
-    var re3 = /(\d{4})\s*년\s*(\d{1,2})\s*월/g;
+    /* ③ 「2025년 1월」·「25년 1월」 — 연·월만 적힌 날짜(일자 미상) */
+    var re3 = /(\d{4}|\d{2})\s*년\s*(\d{1,2})\s*월/g;
     while ((m = re3.exec(t))) {
       if (!boundOK(m.index) || overlaps(m.index, m.index + m[0].length)) continue;
-      if (pushYM(out, m.index, m[0], +m[1], +m[2])) mark(m.index, m[0].length);
+      if (!yearOK(m.index, m[1])) continue;
+      if (pushYM(out, m.index, m[0], yearNum(m[1]), +m[2])) mark(m.index, m[0].length);
+    }
+    /* ③-b 상대 연도 — 「작년 5월」·「올해 1월 15일」은 시험 예정일 연도 기준 */
+    var re5 = /(재작년|작년|올해|금년도|금년|당해|당년)\s*(\d{1,2})\s*월(?:\s*(\d{1,2})\s*일)?/g;
+    while ((m = re5.exec(t))) {
+      if (overlaps(m.index, m.index + m[0].length)) continue;
+      var ry = baseYear + REL_YEAR[m[1]];
+      if (m[3]) { if (!pushDate(out, m.index, m[0], ry, +m[2], +m[3])) continue; }
+      else if (!pushYM(out, m.index, m[0], ry, +m[2])) continue;
+      mark(m.index, m[0].length);
     }
     /* ④ 「2025.1」·「2025-1」 — 연·월만 */
     var re4 = /(\d{4})\s*[.\-\/]\s*(\d{1,2})(?![.\-\/]\s*\d)/g;
     while ((m = re4.exec(t))) {
       if (!boundOK(m.index) || overlaps(m.index, m.index + m[0].length)) continue;
       if (pushYM(out, m.index, m[0], +m[1], +m[2])) mark(m.index, m[0].length);
+    }
+    /* ④-b 「25.01」·「25.1」 — 두 자리 연도 연·월
+       「0.05」(혈중알코올농도)·「3.5톤」 같은 소수는 날짜가 아니다. */
+    var re4b = /(\d{2})\s*([.])\s*(\d{1,2})(?![.\-\/\d])/g;
+    while ((m = re4b.exec(t))) {
+      if (!boundOK(m.index) || overlaps(m.index, m.index + m[0].length)) continue;
+      if (+m[1] < 10) continue;
+      if (NOT_DATE_AFTER.test(t.slice(m.index + m[0].length, m.index + m[0].length + 3))) continue;
+      if (periodCtx(t, m.index)) continue;
+      if (pushYM(out, m.index, m[0], yearNum(m[1]), +m[3])) mark(m.index, m[0].length);
     }
     out.sort(function (a, b) { return a.idx - b.idx; });
     var seen = {}, uniq = [];
@@ -2325,16 +2364,26 @@ body.layout-pc #reasonInput:focus{background:#fff}
 
   /* 날짜(2025년 1월 · 2021.11.04)는 형기가 아니다 — 숫자를 읽기 전에 지운다.
      지우지 않으면 「2025년 1월」의 「25년 1월」을 「징역 25년 1개월」로 읽는다. */
-  function maskDateText(s) {
-    return String(s == null ? '' : s)
+  function maskDateText(s, baseYear) {
+    s = String(s == null ? '' : s);
+    /* findDates 가 날짜로 본 구간을 지운다 — 「25년 1월」을 「징역 25년 1개월」로
+       읽지 않게 하는 것이 목 적이다. 형기 앞낱말이 붙은 「징역 25년 1월」은
+       findDates 가 날짜로 보지 않으므로 지워지지 않는다. */
+    var ds = findDates(s, baseYear), out = s.split('');
+    ds.forEach(function (d) {
+      for (var i = d.idx; i < d.idx + d.raw.length && i < out.length; i++) out[i] = ' ';
+    });
+    s = out.join('');
+    /* findDates 가 걸러 낸 잘못된 표기(2025년 13월 등)도 형기로 새지 않게 지운다 */
+    return s
       .replace(/\d{4}\s*년\s*\d{1,2}\s*월\s*\d{1,2}\s*일?/g, ' ')
       .replace(/\d{4}\s*년\s*\d{1,2}\s*월/g, ' ')
       .replace(/\d{4}\s*[.\-\/]\s*\d{1,2}\s*[.\-\/]\s*\d{1,2}\.?(?!\d)/g, ' ')
       .replace(/\d{4}\s*[.\-\/]\s*\d{1,2}(?![.\-\/]\s*\d)/g, ' ');
   }
 
-  function parseSentence(t) {
-    t = maskDateText(t);
+  function parseSentence(t, baseYear) {
+    t = maskDateText(t, baseYear);
     var s = { type: null, prisonY: 0, prisonM: 0, probYears: 0, fine: 0, text: '', banYears: 0, banMonths: 0 };
     var m;
 
@@ -2369,8 +2418,16 @@ body.layout-pc #reasonInput:focus{background:#fff}
     }
     if (!s.type && /벌금\s*형|벌금형/.test(ts)) s.type = 'fine';
 
+    /* 형기 낱말(징역·금고) 없이 숫자만 있는 「N년 M월」은 함부로 형기로 읽지 않는다.
+       「25년 1월」은 2025년 1월(달력)이지 징역 25년 1개월이 아니다.
+       형기로 인정하는 경우는 ① 「개월」을 생략하지 않은 표기 ② 12를 넘는 월
+       ③ 한 자리 연도(「2년 6월」 — 연도가 될 수 없는 숫자)뿐이다. */
     if (!s.type) {
-      if ((m = /(?<!\d)(\d{1,2})\s*년\s*(\d{1,2})\s*(?:개월|월)/.exec(ts))) { s.prisonY = +m[1]; s.prisonM = +m[2]; s.type = 'prison'; }
+      if ((m = /(?<!\d)(\d{1,2})\s*년\s*(\d{1,2})\s*(개월|월)/.exec(ts))) {
+        var yyTok = m[1], moTok = +m[2], unitTok = m[3];
+        var looksLikeYearMonth = (yyTok.length === 2 && moTok >= 1 && moTok <= 12 && unitTok === '월');
+        if (!looksLikeYearMonth) { s.prisonY = +yyTok; s.prisonM = moTok; s.type = 'prison'; }
+      }
     }
 
     if (/(기소\s*유예|혐의\s*없음|무죄|불기소|선고\s*유예)/.test(ts)) { s.type = 'none'; s.probYears = 0; }
@@ -2437,7 +2494,7 @@ body.layout-pc #reasonInput:focus{background:#fff}
       out.licenseStatus = /취소/.test(t) ? 'revoked' : 'suspended';
     }
 
-    var sent = parseSentence(t);
+    var sent = parseSentence(t, +String(today).slice(0, 4));
     var disp = parseDisp(t);
     out.sentence = sent;
     out.employmentBanYears = sent.banYears || 0;
@@ -2631,7 +2688,15 @@ body.layout-pc #reasonInput:focus{background:#fff}
     }
 
     /* --- 날짜 배치 --- */
-    var dates = findDates(t);
+    var dates = findDates(t, +String(today).slice(0, 4));
+    /* 두 자리 연도 「25년 1월」은 날짜로 읽었다는 것을 알려 준다 */
+    var twoDigit = dates.filter(function (d) { return /^\d{2}\s*년\s*\d{1,2}\s*월/.test(d.raw); })[0];
+    if (twoDigit) {
+      out.notes.push({
+        tag: '날짜 해석', label: '두 자리 연도',
+        text: '「' + twoDigit.raw + '」을(를) ' + dot(twoDigit.iso) + ' 날짜로 읽었습니다. 형기(예: 징역 ' + twoDigit.raw.replace(/\s*년\s*/, '년 ').replace(/\s*월$/, '개월') + ')를 뜻했다면 「징역」처럼 형기 낱말을 함께 적어 주십시오.'
+      });
+    }
     dates.forEach(function (d) { d.role = dateRole(t, d.idx, d.raw.length); });
     out.dates = dates.map(function (d) { return { iso: d.iso, raw: d.raw, role: d.role, ym: !!d.ym }; });
     /* 「시험일·응시일·오늘 날짜」로 읽힌 날짜는 시험 예정일이다 — 범죄·처분 날짜로 쓰지 않는다
@@ -2657,6 +2722,9 @@ body.layout-pc #reasonInput:focus{background:#fff}
       if (tp.sentence) {
         if (d.role === 'end') { if (!c.endDate) c.endDate = d.iso; return; }
         if (d.role === 'conf') { if (!c.confDate) c.confDate = d.iso; return; }
+        /* 월까지만 적힌 날짜는 확정일·출소일로 단정하지 않는다
+           (「아청법 강간 12년 6월」의 「12년 6월」을 2012년 6월로 잘못 잡는 것 방지) */
+        if (ym) return;
         if (!c.endDate) c.endDate = d.iso; else if (!c.confDate) c.confDate = d.iso;
         return;
       }
