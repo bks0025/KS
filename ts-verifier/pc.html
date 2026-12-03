@@ -2177,7 +2177,8 @@ body.layout-pc #reasonInput:focus{background:#fff}
     { role: 'exam',    re: /(시험\s*(?:응시일|예정일|예정\s*일|일자|날짜|일)|응시\s*일|오늘\s*날짜|시험\s*(?:기준|보는\s*날))/, pri: -1 },
     { role: 'end',     re: /(출소|형기\s*만료|집행\s*종료|집행종료|면제|석방|만료|종료)/, pri: 0 },
     { role: 'conf',    re: /(확정|선고)/, pri: 1 },
-    { role: 'cancel',  re: /(취소|결격)/, pri: 2 },
+    /* 「결격」은 처분이 아니라 사용자의 질문("결격자니?")이므로 날짜 낱말로 쓰지 않는다 */
+    { role: 'cancel',  re: /(취소)/, pri: 2 },
     { role: 'suspend', re: /(정지)/, pri: 3 },
     { role: 'event',   re: /(사고|적발|단속|위반|음주|처분)/, pri: 4 }
   ];
@@ -2372,6 +2373,61 @@ body.layout-pc #reasonInput:focus{background:#fff}
     if (m[5] || n1 >= 10000) return n1;
     return n1 * 10000;
   }
+  /* 한글 수사 — "오십"(50)·"삼백"(300)·"이천"(2000) */
+  var KO_D = { '영': 0, '공': 0, '일': 1, '이': 2, '삼': 3, '사': 4, '오': 5, '육': 6, '칠': 7, '팔': 8, '구': 9 };
+  var KO_U = { '십': 10, '백': 100, '천': 1000 };
+  function koNum(s) {
+    var total = 0, cur = 0, seen = false;
+    for (var i = 0; i < s.length; i++) {
+      var ch = s.charAt(i);
+      if (KO_D.hasOwnProperty(ch)) { cur = KO_D[ch]; seen = true; }
+      else if (KO_U.hasOwnProperty(ch)) { total += (cur || 1) * KO_U[ch]; cur = 0; seen = true; }
+      else return -1;
+    }
+    return seen ? total + cur : -1;
+  }
+  /* "오십만"(500000)·"이억오천만"(250000000) — 만·억 단위로 끊어 읽는다 */
+  function koWon(s) {
+    var total = 0, buf = '';
+    for (var i = 0; i < s.length; i++) {
+      var ch = s.charAt(i);
+      if (ch === '억' || ch === '만') {
+        var v = koNum(buf);
+        if (v < 1) v = 1;
+        total += v * (ch === '억' ? 1e8 : 1e4);
+        buf = '';
+      } else buf += ch;
+    }
+    var rest = koNum(buf);
+    if (rest > 0) total += rest;
+    return total;
+  }
+  /* 글 안의 금액 표현을 찾는다 — 아라비아 숫자·한글 수사 모두.
+     「벌금」 낱말이 없어도 금액이 적혀 있으면 벌금형으로 읽기 위한 것이다.
+     추징금·과태료·범칙금처럼 형벌이 아닌 돈은 벌금이 아니므로 건너뛴다. */
+  var MONEY_SKIP = /(추징금?|과태료|범칙금|위약금|합의금|보상금|치료비|수리비|월급|연봉|소득|매출|보증금|월세)\s*$/;
+  function findMoney(s) {
+    var m;
+    var reA = /([0-9]{1,3}(?:,[0-9]{3})+|[0-9]+(?:\.[0-9]+)?)\s*(억|천만|백만|십만|만|천|백)?\s*원/g;
+    while ((m = reA.exec(s))) {
+      if (MONEY_SKIP.test(s.slice(Math.max(0, m.index - 6), m.index))) continue;
+      var won = parseWon(m[0]);
+      if (won > 0) return { won: won, idx: m.index, raw: m[0] };
+    }
+    var reK = /([일이삼사오육칠팔구십백천만억]+)\s*원/g;
+    while ((m = reK.exec(s))) {
+      if (MONEY_SKIP.test(s.slice(Math.max(0, m.index - 6), m.index))) continue;
+      /* 「3억원」의 「억원」처럼 숫자 뒤에 남은 단위는 금액이 아니다(이미 앞에서 읽었다) */
+      if (/\d/.test(s.charAt(m.index - 1))) continue;
+      var tok = m[1];
+      /* 「구원」·「사원」처럼 수사 한 글자 + 원인 낱말은 금액이 아니다 */
+      if (tok.length < 2 && !/[만억]/.test(tok)) continue;
+      var kw = koWon(tok);
+      if (kw > 0) return { won: kw, idx: m.index, raw: m[0] };
+    }
+    return null;
+  }
+
   function fineLabel(fine) {
     if (!fine) return '벌금형';
     if (fine >= 10000) {
@@ -2402,7 +2458,7 @@ body.layout-pc #reasonInput:focus{background:#fff}
       .replace(/\d{4}\s*[.\-\/]\s*\d{1,2}(?![.\-\/]\s*\d)/g, ' ');
   }
 
-  function parseSentence(t, baseYear) {
+  function parseSentence(t, baseYear, crimeWide) {
     t = maskDateText(t, baseYear);
     var s = { type: null, prisonY: 0, prisonM: 0, probYears: 0, fine: 0, text: '', banYears: 0, banMonths: 0 };
     var m;
@@ -2424,18 +2480,10 @@ body.layout-pc #reasonInput:focus{background:#fff}
     } else if ((m = /(?:징역|금고)\s*(?<!\d)(\d{1,2})\s*(?:개월|월)/.exec(ts))) {
       s.prisonM = +m[1];
       if (s.type !== 'probation') s.type = 'prison';
-    } else if (/징역|금고/.test(ts)) {
+    } else if (/징역|금고|실형/.test(ts)) {
       if (s.type !== 'probation') s.type = 'prison';
     }
 
-    var fm = /벌금/.exec(ts);
-    if (fm) {
-      var won = parseWon(ts.slice(fm.index + 2, fm.index + 40));
-      if (won > 0) {
-        s.fine = won / 10000;              /* 만원 단위로 보관 */
-        if (!s.type) s.type = 'fine';
-      }
-    }
     if (!s.type && /벌금\s*형|벌금형/.test(ts)) s.type = 'fine';
 
     /* 형기 낱말(징역·금고) 없이 숫자만 있는 「N년 M월」은 함부로 형기로 읽지 않는다.
@@ -2448,6 +2496,24 @@ body.layout-pc #reasonInput:focus{background:#fff}
         var looksLikeYearMonth = (yyTok.length === 2 && moTok >= 1 && moTok <= 12 && unitTok === '월');
         if (!looksLikeYearMonth) { s.prisonY = +yyTok; s.prisonM = moTok; s.type = 'prison'; }
       }
+    }
+
+    /* 금액 — 「벌금」 낱말이 없어도 금액이 적혀 있으면 벌금형으로 본다.
+       단, 징역·금고·실형·집행유예가 하나도 없을 때만이다(위에서 형기를 먼저 읽는다).
+       한글 금액("오십만원"·"삼백만원")과 숫자 금액("50만원")을 모두 읽는다. */
+    var fm = /벌금/.exec(ts);
+    var amt = 0;
+    if (fm) {
+      var won = parseWon(ts.slice(fm.index + 2, fm.index + 40));
+      if (won > 0) amt = won;
+    }
+    if (!amt && (fm || crimeWide)) {
+      var hit = findMoney(ts);
+      if (hit) amt = hit.won;
+    }
+    if (amt > 0) {
+      s.fine = amt / 10000;              /* 만원 단위로 보관 */
+      if (!s.type) s.type = 'fine';
     }
 
     if (/(기소\s*유예|혐의\s*없음|무죄|불기소|선고\s*유예)/.test(ts)) { s.type = 'none'; s.probYears = 0; }
@@ -2529,13 +2595,8 @@ body.layout-pc #reasonInput:focus{background:#fff}
 
     out.licenseStatus = detectLicense(t);
 
-    var sent = parseSentence(t, +String(today).slice(0, 4));
-    var disp = parseDisp(t);
-    out.sentence = sent;
-    out.employmentBanYears = sent.banYears || 0;
-    out.employmentBanMonths = sent.banMonths || 0;
-    out.disp = disp;
-
+    /* 죄명을 먼저 읽는다 — 금액만 적힌 문장("절도 오십만원")을 벌금형으로 볼지
+       가르는 데 쓰기 위해 형량 파싱보다 앞에 둔다. */
     var hits = {};
     CRIME_RULES.forEach(function (r) {
       var m = r.re.exec(t);
@@ -2545,6 +2606,13 @@ body.layout-pc #reasonInput:focus{background:#fff}
     var kws = [];
     CRIME_RULES.forEach(function (r) { if (hits[r.key]) kws.push(hits[r.key].word); });
     out.keywords = kws;
+
+    var sent = parseSentence(t, +String(today).slice(0, 4), kws.length > 0);
+    var disp = parseDisp(t);
+    out.sentence = sent;
+    out.employmentBanYears = sent.banYears || 0;
+    out.employmentBanMonths = sent.banMonths || 0;
+    out.disp = disp;
 
     var cases = out.cases;
     var hasSentence = sent.type === 'prison' || sent.type === 'probation';
@@ -2697,6 +2765,17 @@ body.layout-pc #reasonInput:focus{background:#fff}
     }
 
     /* --- ⑩ 재산범죄 (범죄단체 단일죄명의 사기는 그 사건에 병합해 표시한다) --- */
+    if (hits.property && sent.type === 'fine') {
+      var habitual = /상습/.test(t);
+      out.notes.push({
+        tag: habitual ? '상습절도 벌금형' : '재산범죄 벌금형',
+        label: habitual ? '금고 미만 — 결격 아님' : '단순 절도·사기 벌금형',
+        text: habitual
+          ? '상습절도(형법 제332조 — 제329조부터 제331조까지의 상습범)는 여객법 제24조 제3항 제1호 라목에 열거되어 있지만, 「금고 이상의 실형」이나 「집행유예」일 때만 결격입니다. 벌금형이면 버스·택시 모두 결격이 아니고, 화물법 제9조에도 해당하지 않습니다.'
+          : '단순 절도(형법 제329조)·사기 등 재산범죄의 벌금형은 금고 이상의 형이 아니어서 여객법 제24조 제3항 제1호 라목(형법 제332조 상습절도·제341조·제363조의 금고 이상)과 화물법 제9조 어디에도 해당하지 않습니다. 버스·택시·화물 모두 응시할 수 있습니다. 다만 택배서비스사업 운전업무는 화물법 제9조의2로 따로 제한될 수 있습니다.'
+      });
+    }
+
     if (hits.property && !hits.strong && !(careOrg && /사기|347/.test(hits.property.word))) {
       mk('other_felony', hits.property.pos, '재산범죄(절도·사기 등)');
       if (out.parcel || /택배/.test(t)) {
@@ -2760,7 +2839,10 @@ body.layout-pc #reasonInput:focus{background:#fff}
         /* 월까지만 적힌 날짜는 확정일·출소일로 단정하지 않는다
            (「아청법 강간 12년 6월」의 「12년 6월」을 2012년 6월로 잘못 잡는 것 방지) */
         if (ym) return;
-        if (!c.endDate) c.endDate = d.iso; else if (!c.confDate) c.confDate = d.iso;
+        /* 형사 사건에는 «면허취소일»이 없다 — 취소·정지·사건·무표시 날짜는
+           형 확정일로 본다. (「2021.6.17 절도 오십만원」을 취소일·집행종료일로
+           잡아 실형처럼 보이던 오판의 원인) */
+        if (!c.confDate) c.confDate = d.iso; else if (!c.endDate) c.endDate = d.iso;
         return;
       }
       if (tp.conv && d.role === 'conf') {
@@ -2972,10 +3054,18 @@ body.layout-pc #reasonInput:focus{background:#fff}
       var tp = TSV.TYPE[c.type] || {};
       facts.push({ k: '사유', v: (c._label || tp.short || '처분') });
       if (tp.sentence) {
-        facts.push({ k: '형', v: c.sentence === 'probation' ? ('집행유예 ' + (c.probYears || 2) + '년') : ('실형' + (parsed.sentence && parsed.sentence.prisonY ? ' (징역 ' + parsed.sentence.prisonY + '년' + (parsed.sentence.prisonM ? ' ' + parsed.sentence.prisonM + '개월' : '') + ')' : '')) });
+        /* 형 종류를 읽지 못했으면 「실형」이라고 단정하지 않는다
+           (죄명만 적힌 입력에서 형사 전력이 모두 실형처럼 보이던 문제) */
+        var sentType = parsed.sentence && parsed.sentence.type;
+        var sentVal;
+        if (c.sentence === 'probation') sentVal = '집행유예 ' + (c.probYears || 2) + '년';
+        else if (sentType === 'prison') sentVal = '실형' + (parsed.sentence.prisonY ? ' (징역 ' + parsed.sentence.prisonY + '년' + (parsed.sentence.prisonM ? ' ' + parsed.sentence.prisonM + '개월' : '') + ')' : '');
+        else if (sentType === 'fine') sentVal = '벌금형(금고 미만)';
+        else sentVal = '형량 미확인';
+        facts.push({ k: '형', v: sentVal });
         if (c.articles) facts.push({ k: '적용 법조', v: c.articles });
         facts.push({ k: '형 확정일', v: c.confDate ? dateText(c.confDate) : '미확인', miss: !c.confDate });
-        if (c.sentence !== 'probation' && !tp.noDisqual) {
+        if (c.sentence !== 'probation' && !tp.noDisqual && sentType === 'prison') {
           var an = TSV.prisonAnchor(c);
           facts.push({
             k: '집행종료일',
